@@ -25,7 +25,7 @@
   host.appendChild(canvas);
   var ctx = canvas.getContext('2d');
 
-  var W = 0, H = 0, R = 15;
+  var W = 0, H = 0, R = 15, BY = 0;
   var baseSprites = {}, glossSprite = null;
 
   function makeSprites(){
@@ -95,6 +95,10 @@
                     y:pr.top - rect.top - parseFloat(cs.borderTopWidth) + pr.height/2,
                     r:pr.width * 0.46});
     });
+    // on tall mobile layouts the felt spans multiple screens: give the
+    // game an arena bottom about one screen below the rack so balls
+    // always stay in view, and pocket the arena's bottom corners
+    BY = H - R;
     var fr = host.querySelector('.felt-rack');
     if(fr && fr.style.display !== 'none'){
       var fb = fr.getBoundingClientRect();
@@ -103,6 +107,13 @@
       fr.style.display = 'none';
     }
     if(!rackC) rackC = {x:W/2, y:Math.min(H*0.26, 210)};
+    if(H > window.innerHeight * 1.1){
+      BY = Math.min(H - R, rackC.y + Math.min(window.innerHeight * 0.72, R * 26));
+      var pr2 = pockets.length ? pockets[0].r : R * 1.4;
+      pockets = pockets.filter(function(p){ return p.y < BY - R; });
+      pockets.push({x:R * 1.3, y:BY, r:pr2, drawn:true});
+      pockets.push({x:W - R * 1.3, y:BY, r:pr2, drawn:true});
+    }
   }
 
   function rackUp(){
@@ -118,7 +129,7 @@
     }
     // cue within one screen of the rack on any device: table-bottom on
     // desktop, just below the rack on tall mobile layouts
-    var cueY = Math.min(H - R * 4, rackC.y + R * 13);
+    var cueY = Math.min(BY - R * 3, rackC.y + R * 13);
     balls.push({n:0, x:rackC.x, y:cueY, vx:0, vy:0, rot:0, dead:false, deadT:0});
   }
 
@@ -154,7 +165,7 @@
       if(b.x < R){ b.x = 2 * R - b.x; b.vx = -b.vx * RW; }
       if(b.x > W - R){ b.x = 2 * (W - R) - b.x; b.vx = -b.vx * RW; }
       if(b.y < R){ b.y = 2 * R - b.y; b.vy = -b.vy * RW; }
-      if(b.y > H - R){ b.y = 2 * (H - R) - b.y; b.vy = -b.vy * RW; }
+      if(b.y > BY){ b.y = 2 * BY - b.y; b.vy = -b.vy * RW; }
     }
     for(i = 0; i < balls.length; i++){
       if(balls[i].dead) continue;
@@ -183,7 +194,7 @@
     var cue = balls.find(function(b){ return b.n === 0; });
     if(!cue) return;
     cue.dead = false; cue.deadT = 0; cue.vx = 0; cue.vy = 0;
-    cue.x = rackC.x; cue.y = Math.min(H - R * 4, rackC.y + R * 13);
+    cue.x = rackC.x; cue.y = Math.min(BY - R * 3, rackC.y + R * 13);
     wake();
   }
   function checkCleared(){
@@ -244,6 +255,21 @@
   /* ---- render ---- */
   function draw(){
     ctx.clearRect(0, 0, W, H);
+    if(BY < H - R){
+      ctx.strokeStyle = 'rgba(0,0,0,.35)';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(0, BY + R); ctx.lineTo(W, BY + R); ctx.stroke();
+      for(var pi = 0; pi < pockets.length; pi++){
+        var pk2 = pockets[pi];
+        if(!pk2.drawn) continue;
+        var pg = ctx.createRadialGradient(pk2.x, pk2.y, 1, pk2.x, pk2.y, pk2.r * 1.15);
+        pg.addColorStop(0, 'rgba(0,0,0,.92)');
+        pg.addColorStop(0.75, 'rgba(0,0,0,.75)');
+        pg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = pg;
+        ctx.beginPath(); ctx.arc(pk2.x, pk2.y, pk2.r * 1.15, 0, 7); ctx.fill();
+      }
+    }
     var i, b;
     for(i = 0; i < balls.length; i++){
       b = balls[i];
