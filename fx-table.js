@@ -137,19 +137,24 @@
       }
       b.x += b.vx * dt; b.y += b.vy * dt;
       b.rot += (b.vx >= 0 ? 1 : -1) * Math.hypot(b.vx, b.vy) * dt / R;
-      if(b.x < R){ b.x = 2 * R - b.x; b.vx = -b.vx * RW; }
-      if(b.x > W - R){ b.x = 2 * (W - R) - b.x; b.vx = -b.vx * RW; }
-      if(b.y < R){ b.y = 2 * R - b.y; b.vy = -b.vy * RW; }
-      if(b.y > H - R){ b.y = 2 * (H - R) - b.y; b.vy = -b.vy * RW; }
+      // pockets FIRST, with a generous mouth: the pocket centers sit at
+      // the rail line, so capture must beat the cushion bounce or nothing
+      // could ever drop
+      var potted = false;
       for(j = 0; j < pockets.length; j++){
         var pk = pockets[j];
-        if(Math.hypot(b.x - pk.x, b.y - pk.y) < pk.r){
-          b.dead = true; b.deadT = 0; b.px = pk.x; b.py = pk.y; moving = true;
+        if(Math.hypot(b.x - pk.x, b.y - pk.y) < pk.r + R * 0.85){
+          b.dead = true; b.deadT = 0; b.px = pk.x; b.py = pk.y; moving = true; potted = true;
           if(b.n === 0) setTimeout(respawnCue, 900);
           else checkCleared();
           break;
         }
       }
+      if(potted) continue;
+      if(b.x < R){ b.x = 2 * R - b.x; b.vx = -b.vx * RW; }
+      if(b.x > W - R){ b.x = 2 * (W - R) - b.x; b.vx = -b.vx * RW; }
+      if(b.y < R){ b.y = 2 * R - b.y; b.vy = -b.vy * RW; }
+      if(b.y > H - R){ b.y = 2 * (H - R) - b.y; b.vy = -b.vy * RW; }
     }
     for(i = 0; i < balls.length; i++){
       if(balls[i].dead) continue;
