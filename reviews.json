@@ -1,0 +1,12 @@
+{
+  "note": "REAL Google reviews only, verbatim (long ones excerpted with ellipsis, wording untouched). Sources: Restaurant Guru's Google-review mirror (star scores from its data-score attribute) and theracklounge.com's own carousel, all archived 2026-08-09 in research/GOOGLE-RESEARCH.md with per-review URLs. meta.rating/count = Google 4.4/531 per Restaurant Guru's live per-source badge, retrieved 2026-08-09. Do not add a review that is not in research/GOOGLE-RESEARCH.md or research/rg_all.json.",
+  "meta": { "rating": "4.4", "count": 531, "asOf": "2026-08-09" },
+  "reviews": [
+    {"name": "Shaun Turner", "stars": 5, "text": "Service was outstanding from the start... The hospitality was truly refreshing, and the same level of quality carried over to the food, which was served hot, fresh, and absolutely delicious. Overall, this was by far the best experience I've ever had at a pool hall, and I can't wait to return!"},
+    {"name": "Katie & Gregg Dufort", "stars": 5, "text": "This is where we go as locals after work for the best bar food in Old Town. The tater tots alone are a reason to hang out! Add in the huge TV's for sports and the stunning tables for pool, the great outside patio - it's just a huge favorite!"},
+    {"name": "Donald Hathaway", "stars": 5, "text": "We came to this bar for a Bachelor party, from the security, to the hostess, and the bar tenders we were welcomed and had an amazing time. Great atmosphere and amazing people. This is a must go to spot in the heart of beautiful scottsdale."},
+    {"name": "Emily Mclaughlin", "stars": 5, "text": "Rack Scottsdale is a great place to go for a night out with friends to shoot pool or play darts. The atmosphere is relaxed and inviting, and the staff is friendly and attentive. The food is delicious, and Hally makes the most amazing cocktails. This is my go to place in Old Town."},
+    {"name": "Gabi B", "stars": 5, "text": "I love the rack! It's clean, fun, and safe as a female. Music is so fun. The food and drinks are great, service is amazing, and the bartenders are always super nice. I love playing pool with my friends here. 10/10 will always be a favorite bar"},
+    {"name": "Samantha Kaufman", "stars": 5, "text": "Great place to hang out. Loads of pool tables and even some outside. Bartenders are very easy going and will set you up with your fav sorta team."}
+  ]
+}

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rack | Old Town Scottsdale's Premium Pool Lounge</title>
+<meta name="description" content="Rack is Old Town Scottsdale's premium pool lounge: pool tables inside and out, cocktails, full kitchen until late, sports on the TVs and a huge dog friendly patio. Open until 2 AM Thursday through Saturday. 3636 N Scottsdale Rd, Scottsdale, AZ.">
+<link rel="icon" href="assets/8ball.svg" type="image/svg+xml">
+<meta property="og:title" content="Rack | Old Town Scottsdale's Premium Pool Lounge">
+<meta property="og:description" content="Pool, cocktails, sports and a huge dog friendly patio in the heart of Old Town Scottsdale. Open until 2 AM Thursday through Saturday.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/interior-mural.jpg">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="styles.css?v=2">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+/* critical hero rules, inlined so a stale stylesheet can never shift layout mid-typing */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.hero-line .row{display:block;min-height:.96em;white-space:nowrap}
+[data-type]{display:inline-block;min-height:.96em;min-width:1px}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BarOrPub",
+  "name": "Rack",
+  "alternateName": "The Rack Lounge",
+  "description": "Old Town Scottsdale's premium pool lounge: pool tables inside and on a huge dog friendly patio, cocktails, full kitchen, sports on the TVs and weekend DJs. Ages 21 & over after 7 PM.",
+  "url": "https://theracklounge.com/",
+  "image": "https://theracklounge.com/assets/interior-mural.jpg",
+  "telephone": "+14804761035",
+  "email": "rackscottsdale@gmail.com",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "3636 N Scottsdale Rd",
+    "addressLocality": "Scottsdale",
+    "addressRegion": "AZ",
+    "postalCode": "85251",
+    "addressCountry": "US"
+  },
+  "geo": { "@type": "GeoCoordinates", "latitude": 33.4903, "longitude": -111.9265 },
+  "servesCuisine": ["American", "Pizza", "Burgers", "Wings"],
+  "acceptsReservations": "True",
+  "publicAccess": true,
+  "openingHoursSpecification": [
+    { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday"], "opens": "16:00", "closes": "01:00" },
+    { "@type": "OpeningHoursSpecification", "dayOfWeek": "Wednesday", "opens": "11:30", "closes": "01:00" },
+    { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Thursday","Friday"], "opens": "11:30", "closes": "02:00" },
+    { "@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "14:00", "closes": "02:00" },
+    { "@type": "OpeningHoursSpecification", "dayOfWeek": "Sunday", "opens": "14:00", "closes": "01:00" }
+  ],
+  "amenityFeature": [
+    { "@type": "LocationFeatureSpecification", "name": "Pool tables indoors plus 3 on the patio", "value": true },
+    { "@type": "LocationFeatureSpecification", "name": "Huge dog friendly patio with misters and TVs", "value": true },
+    { "@type": "LocationFeatureSpecification", "name": "Electronic darts", "value": true },
+    { "@type": "LocationFeatureSpecification", "name": "Full kitchen until late", "value": true }
+  ],
+  "sameAs": [
+    "https://www.instagram.com/rackscottsdale/",
+    "https://www.facebook.com/1302371069837364"
+  ]
+}
+</script>
+</head>
+<body>
+<div id="nav-mount"></div>
+
+<main>
+<!-- HERO: Rack's own highlight reel, carried over from their current site -->
+<section class="hero-stage bg-glass" id="top">
+  <div class="hero-pin">
+    <video class="hero-video" autoplay muted loop playsinline preload="auto" poster="assets/hero-poster.jpg" aria-hidden="true">
+      <source src="assets/hero-reel.mp4" type="video/mp4">
+    </video>
+    <div class="hero-shade" aria-hidden="true"></div>
+    <img src="assets/wordmark.png" alt="Rack" class="hero-logo">
+    <h1 class="hero-line" data-type-group>
+      <span class="sr-only">Old Town's premium pool lounge</span>
+      <span class="row" aria-hidden="true" data-type="OLD TOWN'S PREMIUM"></span>
+      <span class="row" aria-hidden="true" data-type="POOL LOUNGE"></span>
+    </h1>
+    <div class="hero-cta">
+      <a href="book.html" class="pill pill-solid">Book a Table</a>
+      <a href="#week" class="pill pill-glass">This Week</a>
+    </div>
+    <div class="hero-meta">
+      <span>Old Town Scottsdale</span><span class="dot">·</span>
+      <span>Ages 21 &amp; over after 7 PM</span><span class="dot">·</span>
+      <a href="#" data-cfg="tel"></a>
+    </div>
+  </div>
+</section>
+
+<!-- STATEMENT -->
+<section class="band bg-steel">
+  <div class="wrap">
+    <div class="statement reveal">
+      <p>The finest spirits at the bar, <b>your team on the screens</b>, and some <em>friendly competition</em> on the felt. A huge patio, ample space, and a room that runs <b>until 2 AM</b>. This is the way a bar should be.</p>
+    </div>
+  </div>
+</section>
+
+<!-- THIS WEEK -->
+<section class="band-tight bg-glass" id="week">
+  <div class="wrap">
+    <div class="row-head reveal">
+      <h2>This Week at Rack</h2>
+      <a href="book.html" class="more">Book a Table →</a>
+    </div>
+    <div class="list" id="week-list"></div>
+  </div>
+</section>
+
+<!-- FULL-BLEED TABLES PANEL -->
+<section class="band-tight bg-brass panel-band">
+  <div class="panel reveal">
+    <div class="bgimg"><img src="assets/still-break.jpg" alt="Lining up the break on a table at Rack" loading="lazy"></div>
+    <div class="shade"></div>
+    <div class="pcontent">
+      <h2 data-type-group><span class="sr-only">Rack 'Em</span><span aria-hidden="true" data-type="RACK 'EM"></span></h2>
+      <p>Tables by the hour, every day, inside and out on the patio.</p>
+      <a href="#pool" class="pill pill-solid">Table Rates</a>
+    </div>
+  </div>
+</section>
+
+<!-- POOL -->
+<section id="pool" class="bg-glass">
+  <div class="mega-wrap">
+    <h2 class="mega" data-type-group><span class="sr-only">The Tables</span><span aria-hidden="true" data-type="THE TABLES"></span></h2>
+    <p class="mega-sub reveal">Pool is the whole point. Tables across the room, three more under the misters on the patio, and electronic darts when you want a different game.</p>
+  </div>
+  <div class="wrap">
+    <div class="mgrid-3">
+      <div class="amen reveal">
+        <div class="price">$8<small> / hour</small></div>
+        <h4>Every Day, Open to 7 PM</h4>
+        <p>Day rate on every table. $5 per hour with weekday lunch, 11:30 AM to 4 PM.</p>
+      </div>
+      <div class="amen reveal d1">
+        <div class="price">$15<small> / hour</small></div>
+        <h4>Sunday to Thursday Nights</h4>
+        <p>7 PM to close.</p>
+      </div>
+      <div class="amen reveal d2">
+        <div class="price">$18<small> / hour</small></div>
+        <h4>Friday &amp; Saturday Nights</h4>
+        <p>7 PM to close. Weekends move fast; reserve ahead for your group.</p>
+      </div>
+    </div>
+    <div class="mgrid-3" style="margin-top:5vh">
+      <div class="amen reveal"><h4>Patio Tables</h4><p>3 outdoor pool tables on a huge dog friendly patio with TVs, misters and plenty of seating.</p></div>
+      <div class="amen reveal d1"><h4>Electronic Darts</h4><p>Boards ready next to the tables. Loser racks the next game.</p></div>
+      <div class="amen reveal d2"><h4>Sports On</h4><p>Your favorite teams head to head on TVs across the bar, inside and out.</p></div>
+    </div>
+    <div class="reveal" style="margin-top:5vh;display:flex;gap:12px;flex-wrap:wrap">
+      <a href="book.html" data-book="table" class="pill pill-solid">Reserve Tables</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOD & DRINK -->
+<section id="food" class="bg-steel">
+  <div class="mega-wrap">
+    <h2 class="mega" data-type-group><span class="sr-only">Food and Drink</span><span aria-hidden="true" data-type="FOOD &amp; DRINK"></span></h2>
+    <p class="mega-sub reveal">A real kitchen until late: smash burgers, wings, personal and 16 inch pizzas, and a cocktail list built for the room. Happy hour Monday to Friday, 4 to 7 PM.</p>
+  </div>
+  <div class="wrap">
+    <div class="gallery3">
+      <figure class="gcard reveal">
+        <div class="ph landscape"><img src="assets/smash-burger.jpg" alt="Rack's smash burger with fries" loading="lazy"></div>
+        <figcaption>Smash burgers, doubled up</figcaption>
+      </figure>
+      <figure class="gcard reveal d1">
+        <div class="ph landscape"><img src="assets/wings.jpg" alt="Traditional wings at Rack" loading="lazy"></div>
+        <figcaption>Wings in nine sauces</figcaption>
+      </figure>
+      <figure class="gcard reveal d2">
+        <div class="ph landscape"><img src="assets/tacos.jpg" alt="Trailer Park Tacos at Rack" loading="lazy"></div>
+        <figcaption>Trailer Park Tacos, $9 on Tuesdays</figcaption>
+      </figure>
+    </div>
+    <div class="mgrid-3" style="margin-top:5vh">
+      <div class="amen reveal"><h4>Happy Hour, Mon to Fri 4 to 7</h4><p>$1 off all beers and seltzers, 2 for 1 select spirits, $9 sliders, $8 one topping personal pizza.</p></div>
+      <div class="amen reveal d1"><h4>$5 Weekday Lunch</h4><p>Wednesday to Friday, 11:30 AM to 4 PM: $5 burger, $5 personal pizza, $5 per hour pool.</p></div>
+      <div class="amen reveal d2"><h4>The Gatorade Shot Flight</h4><p>Four Gatorade shots, one paddle: Blue, Purple, Red, Orange. The table favorite, $32.</p></div>
+    </div>
+    <div class="reveal" style="margin-top:5vh;display:flex;gap:12px;flex-wrap:wrap">
+      <a href="menu.html" class="pill pill-solid">Full Menu</a>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section id="reviews" class="bg-brass">
+  <div class="mega-wrap">
+    <h2 class="mega" data-type-group><span class="sr-only">What Scottsdale Says</span><span aria-hidden="true" data-type="WHAT SCOTTSDALE SAYS"></span></h2>
+  </div>
+  <div class="wrap">
+    <div class="rv-agg reveal" id="rv-agg"></div>
+    <p class="reveal" style="text-align:center;margin:-3vh auto 6vh;max-width:640px;color:var(--mut-2);font-size:.85rem;letter-spacing:.08em;text-transform:uppercase">"The only true pool hall in Scottsdale" · Arizona Foothills Magazine</p>
+    <div class="rv-grid" id="rv-grid"></div>
+  </div>
+</section>
+
+<!-- IN THE ROOM -->
+<section id="room" class="bg-glass band-tight" style="padding-bottom:14vh">
+  <div class="wrap">
+    <div class="row-head reveal">
+      <h2>Take a Look</h2>
+      <a href="book.html" class="more">Book Your Night →</a>
+    </div>
+    <div class="gallery3">
+      <figure class="gcard reveal">
+        <div class="ph"><img src="assets/interior-mural.jpg" alt="The RACK wall mural over leather booths and a blue felt table" loading="lazy"></div>
+        <figcaption>The lounge</figcaption>
+      </figure>
+      <figure class="gcard reveal d1">
+        <div class="ph"><img src="assets/still-bar.jpg" alt="Bartender pouring at the Rack bar" loading="lazy"></div>
+        <figcaption>The bar</figcaption>
+      </figure>
+      <figure class="gcard reveal d2">
+        <div class="ph"><img src="assets/still-darts.jpg" alt="Electronic darts and pool tables at Rack" loading="lazy"></div>
+        <figcaption>Darts by the tables</figcaption>
+      </figure>
+      <figure class="gcard reveal">
+        <div class="ph"><img src="assets/bar-spread.jpg" alt="Cocktails and the Gatorade shot flight on the bar" loading="lazy"></div>
+        <figcaption>The cocktail list</figcaption>
+      </figure>
+      <figure class="gcard reveal d1">
+        <div class="ph"><img src="assets/pool-tables.jpg" alt="Pool tables across the room at Rack" loading="lazy"></div>
+        <figcaption>Tables across the room</figcaption>
+      </figure>
+      <figure class="gcard reveal d2">
+        <div class="ph"><img src="assets/staff-tank.jpg" alt="Rack Old Town Scottsdale staff" loading="lazy"></div>
+        <figcaption>The team</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- PRIVATE EVENTS + FOLLOW -->
+<section class="band bg-steel" id="parties">
+  <div class="wrap">
+    <div class="duo">
+      <div class="dcard reveal">
+        <div class="k">Private Events</div>
+        <h3>Your Party, On The Felt</h3>
+        <p>Birthdays, bachelor and bachelorette nights, office functions and full buyouts. We take care of the fine details and bring your event to life, pool tables included.</p>
+        <div class="rowbtns">
+          <a href="private-events.html" class="pill pill-solid pill-sm">Plan an Event</a>
+        </div>
+      </div>
+      <div class="dcard reveal d1">
+        <div class="k">Follow Rack</div>
+        <h3>Never Miss a Night</h3>
+        <p>Specials, watch parties and what's on this weekend, straight from the room.</p>
+        <div class="rowbtns">
+          <a href="#" data-cfg="ig" target="_blank" rel="noopener" class="pill pill-glass pill-sm">Instagram</a>
+          <a href="#" data-cfg="tel" class="pill pill-glass pill-sm"></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VISIT -->
+<section class="band bg-brass" id="visit">
+  <div class="wrap">
+    <div class="visit-add reveal">
+      <h2 class="addr">3636 N Scottsdale Rd<br><span class="city">Old Town Scottsdale, AZ 85251</span></h2>
+      <div class="btns">
+        <a href="#" data-directions target="_blank" rel="noopener" class="pill pill-solid">Get Directions</a>
+      </div>
+    </div>
+    <div class="hours reveal" id="hours"></div>
+  </div>
+  <div class="map-wrap reveal" id="visit-map">
+    <div id="themap"></div>
+    <a class="map-card" data-directions target="_blank" rel="noopener">
+      <div class="mc-name">Rack</div>
+      <div class="mc-addr">3636 N Scottsdale Rd · Scottsdale, AZ 85251</div>
+    </a>
+  </div>
+  <div class="visit-facts reveal">
+    <a href="#" data-cfg="tel"></a><span class="dot">·</span>
+    <span>Ages 21 &amp; over after 7 PM</span><span class="dot">·</span>
+    <a href="#" data-cfg="mailDefault">Email us</a><span class="dot">·</span>
+    <a href="#" data-directions-alt target="_blank" rel="noopener">Prefer Google Maps?</a>
+  </div>
+</section>
+</main>
+
+<div id="footer-mount"></div>
+<script src="app.js?v=2"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+/* Zero-lag map: initializes lazily at the final view, entrance is a
+   GPU-only scale/fade of the finished layer. No flyTo, no tile churn. */
+(function(){
+  if(typeof L==='undefined') return;
+  var el=document.getElementById('themap'); if(!el) return;
+  var wrap=document.getElementById('visit-map');
+  var VENUE=[33.4903,-111.9265];
+  var map=null, shown=false;
+
+  function initMap(){
+    if(map) return;
+    map=L.map(el,{zoomControl:false,attributionControl:false,scrollWheelZoom:false,dragging:false,
+      doubleClickZoom:false,boxZoom:false,keyboard:false,touchZoom:false,
+      zoomAnimation:false,markerZoomAnimation:false,inertia:false});
+    map.setView(VENUE,16);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+      {maxZoom:19,subdomains:'abcd',updateWhenIdle:true,keepBuffer:4}).addTo(map);
+    var icon=L.divIcon({className:'bar-marker',html:'<span class="bm-ping"></span><svg class="bm-pin" viewBox="0 0 24 34" width="30" height="42"><path d="M12 0C5.9 0 1 4.9 1 11c0 7.7 9.6 21.3 10 21.9.2.3.6.3.8 0C12.4 32.3 23 18.7 23 11 23 4.9 18.1 0 12 0z" fill="#D1B575" stroke="#000000" stroke-width="1.2"/><circle cx="12" cy="11" r="4" fill="#000000"/></svg>',iconSize:[30,42],iconAnchor:[15,40]});
+    L.marker(VENUE,{icon:icon}).addTo(map);
+    setTimeout(function(){map.invalidateSize();},200);
+  }
+
+  function check(){
+    var vh=innerHeight||document.documentElement.clientHeight||800;
+    var r=wrap.getBoundingClientRect();
+    if(!map && r.top<vh*1.8) initMap();
+    if(map && !shown && r.top<vh*.8 && r.bottom>0){ shown=true; el.classList.add('map-settle'); }
+  }
+  addEventListener('scroll',check,{passive:true});
+  var iv=setInterval(function(){check(); if(shown) clearInterval(iv);},400);
+  check();
+  addEventListener('resize',function(){ if(map) map.invalidateSize(); },{passive:true});
+})();
+</script>
+</body>
+</html>
