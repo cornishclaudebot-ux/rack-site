@@ -1,20 +1,20 @@
 /* ============================================================
    RACK · OLD TOWN SCOTTSDALE · shared styles
    System: Hi Ibiza minimal (house System B, Stratus shape).
-   Round 3 palette (Aiden's direction): high-end jewel felts.
-   Royal blue and Rolex-family emerald section backgrounds,
-   white type, Rack Gold rails, Diamond-felt ice blue as the
-   interactive accent. Serif display voice (DM Serif Display),
-   Inter body. The page is the table; the felts are tournament
-   royal and championship green.
+   Round 4 palette (Aiden's direction): NAVY, LIGHT BLUE, BLACK.
+   Sections alternate deep navy and black; the light blue is the
+   Diamond-felt tone sampled from their own hero reel and carries
+   every interactive accent, the marquee rail and the table felt.
+   Rack Gold stays for the brand rails. Serif display voice
+   (DM Serif Display), Inter body. No green anywhere.
    ============================================================ */
 :root{
-  --bg:#0F2149;            /* deep royal base */
-  --royal-1:#0F2149;
-  --royal-2:#1B3C8C;        /* royal blue, rich */
-  --emerald-1:#07301F;
-  --emerald-2:#0C5D3F;      /* Rolex-family green */
-  --panel:#0D1B3A;
+  --bg:#0A1730;            /* deep navy base */
+  --navy-1:#0A1730;         /* deep navy */
+  --navy-2:#16305A;         /* lifted navy */
+  --black-1:#05070A;        /* true black */
+  --black-2:#0D1117;        /* soft black */
+  --panel:#0C1526;
   --white:#fff;
   --mut:rgba(255,255,255,.64);
   --mut-2:rgba(255,255,255,.58);
@@ -65,7 +65,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 /* ---------- nav (injected by app.js) ---------- */
 header.site{position:fixed;top:0;left:0;right:0;z-index:1000;transition:background .4s,backdrop-filter .4s,opacity .35s}
 body.breaking header.site{opacity:0;pointer-events:none}
-header.site.scrolled{background:rgba(9,20,46,.74);backdrop-filter:blur(16px)}
+header.site.scrolled{background:rgba(10,23,48,.80);backdrop-filter:blur(16px)}
 .nav{max-width:100%;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:16px 22px;gap:16px}
 .brand img{height:30px;width:auto}
 .nav-right{display:flex;align-items:center;gap:10px}
@@ -79,7 +79,7 @@ header.site.scrolled{background:rgba(9,20,46,.74);backdrop-filter:blur(16px)}
 }
 
 /* fullscreen menu overlay */
-.menu-overlay{position:fixed;inset:0;z-index:1500;background:#081633;display:flex;flex-direction:column;
+.menu-overlay{position:fixed;inset:0;z-index:1500;background:var(--black-1);display:flex;flex-direction:column;
   padding:110px 24px 40px;opacity:0;pointer-events:none;visibility:hidden;
   transition:opacity .45s var(--ease),visibility 0s .45s;overflow-y:auto}
 .menu-overlay.open{opacity:1;pointer-events:auto;visibility:visible;transition:opacity .45s var(--ease),visibility 0s}
@@ -96,11 +96,11 @@ header.site.scrolled{background:rgba(9,20,46,.74);backdrop-filter:blur(16px)}
 /* ---------- layout ---------- */
 section{position:relative}
 
-/* section backdrops: the two jewel felts, alternating; the brass
-   slot is the teal crossover where royal meets emerald */
-.bg-glass{background:linear-gradient(180deg,var(--royal-1),var(--royal-2))}
-.bg-steel{background:linear-gradient(180deg,var(--emerald-2),var(--emerald-1))}
-.bg-brass{background:radial-gradient(120% 90% at 50% 0%,#0D4A44,var(--royal-1) 78%)}
+/* section backdrops: navy and black alternating, so no two adjacent
+   sections match; the third slot is navy falling into black */
+.bg-glass{background:linear-gradient(180deg,var(--navy-1),var(--navy-2))}
+.bg-steel{background:linear-gradient(180deg,var(--black-2),var(--black-1))}
+.bg-brass{background:radial-gradient(120% 90% at 50% 0%,#12294F,var(--black-1) 78%)}
 .wrap{max-width:var(--maxw);margin:0 auto;padding:0 22px}
 .band{padding:15vh 0}
 .band-tight{padding:9vh 0}
@@ -135,7 +135,7 @@ section{position:relative}
   gap:34px;text-align:center;overflow:hidden;padding:0 20px}
 .hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
 .hero-shade{position:absolute;inset:0;z-index:1;pointer-events:none;
-  background:linear-gradient(180deg,rgba(4,10,26,.55),rgba(4,10,26,.42) 50%,rgba(15,33,73,.88))}
+  background:linear-gradient(180deg,rgba(3,6,12,.58),rgba(3,6,12,.44) 50%,rgba(10,23,48,.92))}
 .hero-pin > :not(.hero-video):not(.hero-shade){position:relative;z-index:2}
 @media(prefers-reduced-motion:reduce){.hero-video{display:none}}
 .hero-logo{width:min(420px,72vw);will-change:transform,opacity}
@@ -247,7 +247,7 @@ section{position:relative}
 .statement p em{font-style:normal;color:var(--felt-hi)}
 
 /* reviews: gold rail seam above, flat royal (no gradient) behind */
-#reviews{border-top:1px solid rgba(209,181,117,.42);background:var(--royal-1)}
+#reviews{border-top:1px solid rgba(209,181,117,.42);background:var(--navy-1)}
 
 /* ---------- reviews (real Google reviews only) ---------- */
 .rv-agg{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:0 auto 6vh;
@@ -377,7 +377,7 @@ footer.site{padding:14vh 22px 40px}
   display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;visibility:hidden;
   transition:opacity .35s,visibility 0s .35s}
 .modal-overlay.open{opacity:1;pointer-events:auto;visibility:visible;transition:opacity .35s,visibility 0s}
-.modal{background:#0E1C3C;border:1px solid var(--line);border-radius:calc(var(--r) + 4px);max-width:520px;width:100%;
+.modal{background:#0C1526;border:1px solid var(--line);border-radius:calc(var(--r) + 4px);max-width:520px;width:100%;
   max-height:92vh;overflow-y:auto;position:relative;transform:translateY(26px) scale(.98);transition:.45s var(--ease)}
 .modal-overlay.open .modal{transform:none}
 .modal-top{padding:30px 32px 20px}
@@ -437,7 +437,7 @@ footer.site{padding:14vh 22px 40px}
 html.balls-static .sec-ball{opacity:1}
 @media(prefers-reduced-motion:reduce){.sec-ball{opacity:1}}
 
-/* ---------- clickable occasion cards (private events): white on emerald ---------- */
+/* ---------- clickable occasion cards (private events): white on black ---------- */
 .occ-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}
 @media(max-width:900px){.occ-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.occ-grid{grid-template-columns:1fr}}
@@ -459,11 +459,11 @@ html.balls-static .sec-ball{opacity:1}
 .occ-more-inner p{color:rgba(22,38,43,.75);font-size:.92rem;margin-bottom:16px}
 
 /* ---------- marquee strip (the Darty ribbon, in Rack's voice) ---------- */
-.marquee-band{overflow:hidden;padding:15px 0;background:var(--emerald-2);
-  border-top:1px solid rgba(255,255,255,.09);border-bottom:1px solid rgba(255,255,255,.09)}
+.marquee-band{overflow:hidden;padding:15px 0;background:var(--felt);
+  border-top:1px solid rgba(255,255,255,.14);border-bottom:1px solid rgba(255,255,255,.14)}
 .marquee-track{display:inline-block;white-space:nowrap;animation:marq 32s linear infinite;will-change:transform}
 .marquee-track span{font-family:'DM Serif Display',serif;text-transform:uppercase;letter-spacing:.14em;
-  font-size:1.02rem;color:var(--gold);padding-right:10px}
+  font-size:1.02rem;color:#07131F;padding-right:10px}
 @keyframes marq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.marquee-track{animation:none}}
 
@@ -481,7 +481,7 @@ html.balls-static .sec-ball{opacity:1}
   clip-path:polygon(5.5% 0,94.5% 0,100% 100%,0 100%);
   filter:drop-shadow(0 12px 26px rgba(0,0,0,.5))}
 .lightbox .glass{position:absolute;inset:9px 7.5% 8px;clip-path:polygon(1.6% 0,98.4% 0,100% 100%,0 100%);
-  background:linear-gradient(180deg,#12503A,#0C5D3F 45%,#178457);
+  background:linear-gradient(180deg,#0E1D38,#0A1730 45%,#16305A);
   box-shadow:inset 0 -7px 15px rgba(240,255,250,.38), inset 0 4px 9px rgba(0,0,0,.5);
   display:flex;align-items:center;justify-content:center}
 .lightbox .glass span{font-family:'DM Serif Display',serif;color:var(--gold);letter-spacing:.34em;
