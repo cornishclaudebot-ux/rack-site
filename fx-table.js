@@ -116,7 +116,10 @@
                     vx:0, vy:0, rot:0, dead:false, deadT:0});
       }
     }
-    balls.push({n:0, x:W / 2, y:H - R * 4, vx:0, vy:0, rot:0, dead:false, deadT:0});
+    // cue within one screen of the rack on any device: table-bottom on
+    // desktop, just below the rack on tall mobile layouts
+    var cueY = Math.min(H - R * 4, rackC.y + R * 13);
+    balls.push({n:0, x:rackC.x, y:cueY, vx:0, vy:0, rot:0, dead:false, deadT:0});
   }
 
   /* ---- physics ---- */
@@ -175,7 +178,7 @@
     var cue = balls.find(function(b){ return b.n === 0; });
     if(!cue) return;
     cue.dead = false; cue.deadT = 0; cue.vx = 0; cue.vy = 0;
-    cue.x = W / 2; cue.y = H - R * 4;
+    cue.x = rackC.x; cue.y = Math.min(H - R * 4, rackC.y + R * 13);
     wake();
   }
   function checkCleared(){
