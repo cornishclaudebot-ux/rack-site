@@ -136,7 +136,10 @@
     {a:188, s:0.23},{a:108, s:0.045},{a:72, s:0.045},{a:352, s:0.23}, // 7,8,9,10
     {a:120, s:1.00},{a:88,  s:0.46},{a:90, s:0.47},{a:92, s:0.46},{a:60, s:1.00} // 11..15: corners rocket
   ];
-  var MARKERS = {1:1,2:1,3:1,4:1,5:1,6:1,8:1};
+  /* Aiden's call: these solids never stall. They keep rolling, at
+     whatever speed, until they are off the screen. Everything else
+     (the 8, the 5, the stripes, the cue) fades out of the story. */
+  var ROLLOFF = {1:1,2:1,3:1,4:1,6:1};
 
   var P_GROW0=0.015, P_GROW1=0.18, P_STICK0=0.19, P_PULL=0.24, P_STRIKE=0.285, P_HIT=0.34, P_END=0.94;
 
@@ -205,8 +208,22 @@
         vy[i] += TILT * SIM_DT;
         var sp = Math.hypot(vx[i], vy[i]);
         if(sp > 0){
-          var sp2 = Math.max(0, sp - MU * SIM_DT);
+          // roll-off balls hold a floor speed and, once the break energy
+          // is spent, their line bends smoothly down-page: they always
+          // roll off the bottom edge, never stall
+          var isRoll = (i < 15 && ROLLOFF[RACK_POS[i].n]);
+          var floorV = isRoll ? 0.28 * V : 0;
+          var sp2 = Math.max(floorV, sp - MU * SIM_DT);
           vx[i] *= sp2 / sp; vy[i] *= sp2 / sp;
+          if(isRoll && sp2 <= floorV + 1){
+            var heading = Math.atan2(vy[i], vx[i]);
+            var target = Math.PI / 2 + (vx[i] >= 0 ? -0.12 : 0.12); // near-vertical, keeps a little lean
+            var delta = target - heading;
+            while(delta > Math.PI) delta -= 2 * Math.PI;
+            while(delta < -Math.PI) delta += 2 * Math.PI;
+            heading += Math.max(-1.25 * SIM_DT, Math.min(1.25 * SIM_DT, delta));
+            vx[i] = Math.cos(heading) * sp2; vy[i] = Math.sin(heading) * sp2;
+          }
         }
         px[i] += vx[i] * SIM_DT; py[i] += vy[i] * SIM_DT;
         if(px[i] < R){ px[i] = R + (R - px[i]); vx[i] = -vx[i] * RW; }
@@ -343,8 +360,8 @@
     for(i = 0; i < 15; i++){
       b = RACK_POS[i];
       var s = simAt(tFrac, i);
-      var isMk = MARKERS[b.n] === 1;
-      var fade = fadeAll * (isMk ? 1 : (p > 0.62 ? clamp01(1 - (p - 0.62) / 0.16) : 1));
+      var rollsOff = ROLLOFF[b.n] === 1;
+      var fade = rollsOff ? fadeAll : (fadeAll * (p > 0.62 ? clamp01(1 - (p - 0.62) / 0.16) : 1));
       drawBall(b.n, s.x, s.y, s.r, fade, 1);
     }
     var cs = simAt(tFrac, 15);
