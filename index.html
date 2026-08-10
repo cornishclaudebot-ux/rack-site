@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="styles.css?v=3">
 <script>document.documentElement.classList.add('js');</script>
 <style>
 /* critical hero rules, inlined so a stale stylesheet can never shift layout mid-typing */
@@ -69,6 +69,7 @@
 </head>
 <body>
 <div id="nav-mount"></div>
+<canvas id="fx-break" aria-hidden="true"></canvas>
 
 <main>
 <!-- HERO: Rack's own highlight reel, carried over from their current site -->
@@ -106,7 +107,7 @@
 </section>
 
 <!-- THIS WEEK -->
-<section class="band-tight bg-glass" id="week">
+<section class="band-tight bg-glass" id="week" data-ball="1">
   <div class="wrap">
     <div class="row-head reveal">
       <h2>This Week at Rack</h2>
@@ -130,7 +131,7 @@
 </section>
 
 <!-- POOL -->
-<section id="pool" class="bg-glass">
+<section id="pool" class="bg-glass" data-ball="2">
   <div class="mega-wrap">
     <h2 class="mega" data-type-group><span class="sr-only">The Tables</span><span aria-hidden="true" data-type="THE TABLES"></span></h2>
     <p class="mega-sub reveal">Pool is the whole point. Tables across the room, three more under the misters on the patio, and electronic darts when you want a different game.</p>
@@ -165,7 +166,7 @@
 </section>
 
 <!-- FOOD & DRINK -->
-<section id="food" class="bg-steel">
+<section id="food" class="bg-steel" data-ball="3">
   <div class="mega-wrap">
     <h2 class="mega" data-type-group><span class="sr-only">Food and Drink</span><span aria-hidden="true" data-type="FOOD &amp; DRINK"></span></h2>
     <p class="mega-sub reveal">A real kitchen until late: smash burgers, wings, personal and 16 inch pizzas, and a cocktail list built for the room. Happy hour Monday to Friday, 4 to 7 PM.</p>
@@ -197,7 +198,7 @@
 </section>
 
 <!-- REVIEWS -->
-<section id="reviews" class="bg-brass">
+<section id="reviews" class="bg-brass" data-ball="4">
   <div class="mega-wrap">
     <h2 class="mega" data-type-group><span class="sr-only">What Scottsdale Says</span><span aria-hidden="true" data-type="WHAT SCOTTSDALE SAYS"></span></h2>
   </div>
@@ -209,7 +210,7 @@
 </section>
 
 <!-- IN THE ROOM -->
-<section id="room" class="bg-glass band-tight" style="padding-bottom:14vh">
+<section id="room" class="bg-glass band-tight" style="padding-bottom:14vh" data-ball="5">
   <div class="wrap">
     <div class="row-head reveal">
       <h2>Take a Look</h2>
@@ -245,7 +246,7 @@
 </section>
 
 <!-- PRIVATE EVENTS + FOLLOW -->
-<section class="band bg-steel" id="parties">
+<section class="band bg-steel" id="parties" data-ball="6">
   <div class="wrap">
     <div class="duo">
       <div class="dcard reveal">
@@ -270,7 +271,7 @@
 </section>
 
 <!-- VISIT -->
-<section class="band bg-brass" id="visit">
+<section class="band bg-brass" id="visit" data-ball="8">
   <div class="wrap">
     <div class="visit-add reveal">
       <h2 class="addr">3636 N Scottsdale Rd<br><span class="city">Old Town Scottsdale, AZ 85251</span></h2>
@@ -297,7 +298,8 @@
 </main>
 
 <div id="footer-mount"></div>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
+<script src="fx-break.js?v=2"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 /* Zero-lag map: initializes lazily at the final view, entrance is a
@@ -317,7 +319,8 @@
     map.setView(VENUE,16);
     L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
       {maxZoom:19,subdomains:'abcd',updateWhenIdle:true,keepBuffer:4}).addTo(map);
-    var icon=L.divIcon({className:'bar-marker',html:'<span class="bm-ping"></span><svg class="bm-pin" viewBox="0 0 24 34" width="30" height="42"><path d="M12 0C5.9 0 1 4.9 1 11c0 7.7 9.6 21.3 10 21.9.2.3.6.3.8 0C12.4 32.3 23 18.7 23 11 23 4.9 18.1 0 12 0z" fill="#D1B575" stroke="#000000" stroke-width="1.2"/><circle cx="12" cy="11" r="4" fill="#000000"/></svg>',iconSize:[30,42],iconAnchor:[15,40]});
+    var ball=(window.RACK&&window.RACK.ballSVG)?window.RACK.ballSVG(8,34):'<svg viewBox="0 0 24 34" width="30" height="42"><path d="M12 0C5.9 0 1 4.9 1 11c0 7.7 9.6 21.3 10 21.9.2.3.6.3.8 0C12.4 32.3 23 18.7 23 11 23 4.9 18.1 0 12 0z" fill="#D1B575" stroke="#000000" stroke-width="1.2"/><circle cx="12" cy="11" r="4" fill="#000000"/></svg>';
+    var icon=L.divIcon({className:'bar-marker',html:'<span class="bm-ping"></span><span class="bm-pin">'+ball+'</span>',iconSize:[34,34],iconAnchor:[17,30]});
     L.marker(VENUE,{icon:icon}).addTo(map);
     setTimeout(function(){map.invalidateSize();},200);
   }

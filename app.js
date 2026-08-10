@@ -73,6 +73,29 @@ const EVENT_TYPES = [
    desc:"UFC, fight nights and big games on the TVs inside and on the patio. Reserve space for your crew."}
 ];
 
+/* ---- pool ball SVG: the site's icon language. Matches the canvas
+   sprites in fx-break.js (same colors, light-source-fixed gloss). ---- */
+const BALL_COLORS = {0:'#F6F2E9',1:'#F8C300',2:'#2266C9',3:'#D6323C',4:'#7B2D8B',5:'#E8722A',6:'#1F7A4D',7:'#8B2E23',8:'#151515',
+                     9:'#F8C300',10:'#2266C9',11:'#D6323C',12:'#7B2D8B',13:'#E8722A',14:'#1F7A4D',15:'#8B2E23'};
+function ballSVG(n, size){
+  const stripe = n >= 9;
+  const base = stripe ? '#F6F2E9' : BALL_COLORS[n];
+  const id = 'bl' + n;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 44 44" aria-hidden="true">
+  <defs>
+    <radialGradient id="${id}g" cx="34%" cy="30%" r="78%">
+      <stop offset="0%" stop-color="rgba(255,255,255,.8)"/><stop offset="26%" stop-color="rgba(255,255,255,.14)"/>
+      <stop offset="58%" stop-color="rgba(255,255,255,0)"/><stop offset="100%" stop-color="rgba(0,0,0,.42)"/>
+    </radialGradient>
+    ${stripe?`<clipPath id="${id}c"><circle cx="22" cy="22" r="21.5"/></clipPath>`:''}
+  </defs>
+  <circle cx="22" cy="22" r="21.5" fill="${base}"/>
+  ${stripe?`<rect x="0" y="13" width="44" height="18" fill="${BALL_COLORS[n]}" clip-path="url(#${id}c)"/>`:''}
+  ${n>0?`<circle cx="22" cy="22" r="9.6" fill="#F6F2E9"/><text x="22" y="23" text-anchor="middle" dominant-baseline="central" font-family="Inter,sans-serif" font-weight="700" font-size="${n>9?'10':'11.5'}" fill="#151515">${n}</text>`:''}
+  <circle cx="22" cy="22" r="21.5" fill="url(#${id}g)"/>
+</svg>`;
+}
+
 /* ---- icons (inline SVG only, no emojis) ---- */
 const IC = {
   ig:'<svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.9.07 3.3.15 4.8 1.7 5 5 .06 1.3.07 1.7.07 4.9s0 3.6-.07 4.9c-.2 3.3-1.7 4.8-5 5-1.3.06-1.7.07-4.9.07s-3.6 0-4.9-.07c-3.3-.2-4.8-1.7-5-5C2.04 15.6 2 15.2 2 12s0-3.6.07-4.9c.2-3.3 1.7-4.8 5-5C8.4 2.2 8.8 2.2 12 2.2zm0 4.8a5 5 0 100 10 5 5 0 000-10zm0 8.2a3.2 3.2 0 110-6.4 3.2 3.2 0 010 6.4zm5.2-9.4a1.2 1.2 0 100 2.4 1.2 1.2 0 000-2.4z"/></svg>',
@@ -109,7 +132,7 @@ function buildNav(){
       <a href="index.html" class="brand" aria-label="Rack home"><img src="assets/wordmark.png" alt="Rack"></a>
       <div class="nav-right">
         <a href="book.html" class="nav-book">Book a Table</a>
-        <button class="pill pill-glass pill-sm" id="menuBtn" aria-expanded="false" aria-controls="menuOverlay">Menu</button>
+        <button class="pill pill-glass pill-sm" id="menuBtn" aria-expanded="false" aria-controls="menuOverlay"><span class="ball-glyph">${ballSVG(8,15)}</span>&nbsp;Menu</button>
       </div>
     </nav>
   </header>
@@ -233,7 +256,7 @@ if(header) addEventListener('scroll',()=>header.classList.toggle('scrolled',scro
     ov.classList.toggle('open',open);
     ov.setAttribute('aria-hidden',String(!open));
     btn.setAttribute('aria-expanded',String(open));
-    btn.textContent=open?'Close':'Menu';
+    btn.innerHTML=open?'Close':`<span class="ball-glyph">${ballSVG(8,15)}</span>&nbsp;Menu`;
     document.body.style.overflow=open?'hidden':'';
   }
   btn.addEventListener('click',()=>set(!ov.classList.contains('open')));
@@ -355,7 +378,7 @@ if(header) addEventListener('scroll',()=>header.classList.toggle('scrolled',scro
   const host=document.getElementById('events-types'); if(!host) return;
   host.innerHTML=EVENT_TYPES.map((ev,i)=>`
     <div class="mcard evt reveal d${i%4}" data-key="${ev.key}" role="button" tabindex="0" aria-label="Request ${ev.title}">
-      <div class="num">0${i+1}</div>
+      <div class="num">${ballSVG(i+1,30)}</div>
       <h3>${ev.title}</h3>
       <p>${ev.desc}</p>
       <div class="go">Request this →</div>
@@ -376,21 +399,37 @@ document.querySelectorAll('[data-book]').forEach(c=>{
   });
 });
 
-/* ---------- render: the week at Rack ---------- */
+/* ---------- render: the week at Rack (day balls 1 to 7) ---------- */
 function renderWeek(){
   const host=document.getElementById('week-list'); if(!host) return;
   const todayName=new Date().toLocaleDateString('en-US',{weekday:'long'});
-  host.innerHTML=WEEK.map(w=>{
+  host.innerHTML=WEEK.map((w,i)=>{
     const isToday=w.d===todayName;
     const link=w.url==='POSH'?CONFIG.posh:w.url;
     const act=link?`<a href="${link}" target="_blank" rel="noopener" class="pill ${isToday?'pill-solid':'pill-glass'} pill-sm">${w.urlLabel||'Open'}</a>`:'';
-    return `<div class="lrow reveal">
-      <div class="when">${isToday?'Tonight':''}<b>${w.d.slice(0,3).toUpperCase()}</b></div>
+    return `<div class="lrow reveal${isToday?' tonight':''}">
+      <div class="when"><span class="day-ball">${ballSVG(i+1,26)}</span><span class="wtxt">${isToday?'<span class="tn">Tonight</span>':''}<b>${w.d.slice(0,3).toUpperCase()}</b></span></div>
       <div class="what"><h3>${w.t}</h3><div class="sub">${w.sub}</div></div>
       <div class="act">${act}</div>
     </div>`;
   }).join('');
 }
+
+/* ---------- section marker slots + step balls ---------- */
+(function(){
+  // every [data-ball] section gets a .sec-ball slot the guide balls park in
+  document.querySelectorAll('[data-ball]').forEach(sec=>{
+    const n=+sec.getAttribute('data-ball'); if(!n) return;
+    const rh=sec.querySelector('.row-head h2');
+    if(rh){ rh.insertAdjacentHTML('afterbegin',`<span class="sec-ball sec-ball-inline">${ballSVG(n,30)}</span>`); return; }
+    const mw=sec.querySelector('.mega-wrap')||sec.querySelector('.wrap');
+    if(mw) mw.insertAdjacentHTML('afterbegin',`<div class="sec-ball">${ballSVG(n,44)}</div>`);
+  });
+  // numbered "how it works" steps become balls
+  document.querySelectorAll('.steps .step .n').forEach((el,i)=>{ el.innerHTML=ballSVG(i+1,26); });
+  // pages without the break canvas show their markers immediately
+  if(!document.getElementById('fx-break')) document.documentElement.classList.add('balls-static');
+})();
 
 /* ---------- render: reviews (real Google reviews only) ---------- */
 function renderReviews(){
@@ -476,4 +515,4 @@ fetch('videos.json?t='+Date.now())
 console.log('%cRACK','font:400 26px "DM Serif Display",serif;color:#D1B575');
 console.log("%cOld Town Scottsdale's billiards lounge",'color:#fff');
 
-window.RACK = { CONFIG, WEEK, EVENT_TYPES, IC };
+window.RACK = { CONFIG, WEEK, EVENT_TYPES, IC, ballSVG };
