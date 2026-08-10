@@ -497,6 +497,36 @@ html.balls-static .sec-ball{opacity:1}
 .felt-rack .fb{position:absolute;line-height:0}
 @media(max-width:640px){.felt-rack{width:126px;margin-bottom:4vh}}
 
+/* the live game canvas over the felt + the one-time hint */
+.play-felt{position:absolute;inset:0;z-index:4;cursor:grab;touch-action:none}
+.play-hint{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:5;pointer-events:none;
+  font:600 .72rem/1 'Inter',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.85);
+  background:rgba(10,20,30,.45);padding:9px 16px;border-radius:999px;backdrop-filter:blur(6px);
+  transition:opacity .6s}
+.play-hint.hide{opacity:0}
+
+/* slot picker (book page): pick a day, click a time */
+.slot-days{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.slot-day{padding:10px 14px;border-radius:999px;background:var(--glass);font:500 .9rem 'Inter',sans-serif;
+  cursor:pointer;transition:.25s;min-height:44px}
+.slot-day:hover{background:var(--glass-hi)}
+.slot-day.on{background:var(--gold);color:#161006;font-weight:600}
+.slot-day small{display:block;font-size:.68rem;letter-spacing:.08em;opacity:.75}
+.slot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:9px}
+.slot{padding:12px 8px;border-radius:14px;background:var(--glass);text-align:center;cursor:pointer;
+  transition:.2s;font:500 .92rem 'Inter',sans-serif;min-height:44px}
+.slot small{display:block;font-size:.7rem;color:var(--gold);letter-spacing:.04em;margin-top:3px}
+.slot:hover{background:var(--glass-hi)}
+.slot.on{background:var(--gold);color:#161006}
+.slot.on small{color:#5d4a1a}
+.slot.gone{opacity:.28;pointer-events:none}
+.slot-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:22px}
+.slot-pick{display:flex;gap:8px;align-items:center}
+.slot-pick label{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mut-2)}
+.slot-pick select{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:12px;
+  color:#fff;padding:10px 12px;font:500 .95rem 'Inter',sans-serif;min-height:44px}
+.slot-note{color:var(--mut-2);font-size:.85rem;margin-top:14px}
+
 /* pockets: real cutouts. The void opens INTO the rail and the felt
    pours into it; no rings, no cup holders. */
 .pocket{position:absolute;width:58px;height:58px;border-radius:50%;pointer-events:none;z-index:2;

@@ -627,3 +627,63 @@ document.querySelectorAll('.occ-card').forEach(card=>{
   const firstGrid=pt.querySelector('.mgrid-3');
   if(firstGrid) firstGrid.insertAdjacentHTML('beforebegin',html);
 })();
+
+/* ---------- slot picker (book page): real hours, real rates ----------
+   Day rate $8/hr to 7 PM; nights $15/hr Sun-Thu, $18/hr Fri-Sat
+   (site pricing, pending Ed's confirm). Requests go through the
+   booking modal; payment happens at the table until a payments
+   platform is connected. ---------- */
+(function(){
+  const host=document.getElementById('slot-picker'); if(!host) return;
+  // open/close in 24h decimal per weekday, Sun=0 (close past midnight = >24)
+  const HOURS={1:[16,25],2:[16,25],3:[11.5,25],4:[11.5,26],5:[11.5,26],6:[14,26],0:[14,25]};
+  const fmt=h=>{const hh=h%24;const ap=hh>=12?'PM':'AM';let d=Math.floor(hh%12);if(d===0)d=12;return d+(h%1?':30':'')+' '+ap;};
+  const rate=(dow,h)=>{const hh=h%24;if(h<19&&h>=8)return 8;return (dow===5||dow===6)?18:15;};
+  const days=[];const now=new Date();
+  for(let i=0;i<7;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);days.push(d);}
+  let selDay=0, selSlot=null;
+  function slotsFor(d){
+    const dow=d.getDay();const [open,close]=HOURS[dow];const out=[];
+    const nowH=now.getHours()+now.getMinutes()/60;
+    for(let h=Math.ceil(open);h<=close-1;h++){
+      const past=(d.toDateString()===now.toDateString())&&(h<nowH+0.5);
+      out.push({h,label:fmt(h),rate:rate(dow,h),past});
+    }
+    return out;
+  }
+  function render(){
+    const d=days[selDay];
+    host.innerHTML=`
+      <div class="slot-days">${days.map((dd,i)=>`
+        <button class="slot-day${i===selDay?' on':''}" data-i="${i}">
+          ${i===0?'Today':dd.toLocaleDateString('en-US',{weekday:'short'})}
+          <small>${dd.toLocaleDateString('en-US',{month:'short',day:'numeric'})}</small>
+        </button>`).join('')}
+      </div>
+      <div class="slot-grid">${slotsFor(d).map(s=>`
+        <button class="slot${selSlot===s.h?' on':''}${s.past?' gone':''}" data-h="${s.h}">${s.label}<small>$${s.rate}/hr per table</small></button>`).join('')}
+      </div>
+      <div class="slot-bar">
+        <div class="slot-pick"><label>Tables</label>
+          <select id="slotTables"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+        <div class="slot-pick"><label>Hours</label>
+          <select id="slotHours"><option>1</option><option selected>2</option><option>3</option></select></div>
+        <button class="pill pill-solid" id="slotGo" ${selSlot===null?'disabled style="opacity:.45;pointer-events:none"':''}>Request This Slot</button>
+      </div>
+      <p class="slot-note">Running late? Your table holds for a 10 minute grace period. Ages 21 &amp; over after 7 PM. Weekday lunch runs $5 per hour pool, 11:30 AM to 4 PM.</p>`;
+    host.querySelectorAll('.slot-day').forEach(b=>b.addEventListener('click',()=>{selDay=+b.dataset.i;selSlot=null;render();}));
+    host.querySelectorAll('.slot:not(.gone)').forEach(b=>b.addEventListener('click',()=>{selSlot=+b.dataset.h;render();}));
+    const go=document.getElementById('slotGo');
+    if(go) go.addEventListener('click',()=>{
+      if(selSlot===null||typeof window.openBooking!=='function') return;
+      const dd=days[selDay];const dow=dd.getDay();
+      window.openBooking('table');
+      const iso=dd.getFullYear()+'-'+String(dd.getMonth()+1).padStart(2,'0')+'-'+String(dd.getDate()).padStart(2,'0');
+      const f=document.getElementById('fDate'); if(f) f.value=iso;
+      const t=document.getElementById('slotTables').value, hr=document.getElementById('slotHours').value;
+      const m=document.getElementById('fMsg');
+      if(m) m.value='Table time request: '+fmt(selSlot)+' start on '+dd.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+', '+t+' table(s) for '+hr+' hour(s), at $'+rate(dow,selSlot)+' per hour per table.';
+    });
+  }
+  render();
+})();

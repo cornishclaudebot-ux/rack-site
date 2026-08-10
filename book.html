@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=11">
+<link rel="stylesheet" href="styles.css?v=12">
 <script>document.documentElement.classList.add('js');</script>
 <style>
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -34,6 +34,8 @@
      "acceptedAnswer": {"@type": "Answer", "text": "Monday and Tuesday 4 PM to 1 AM, Wednesday 11:30 AM to 1 AM, Thursday and Friday 11:30 AM to 2 AM, Saturday 2 PM to 2 AM, Sunday 2 PM to 1 AM."}},
     {"@type": "Question", "name": "Is the patio really dog friendly?",
      "acceptedAnswer": {"@type": "Answer", "text": "Yes. The huge patio is dog friendly, with 3 outdoor pool tables, TVs, misters and plenty of outdoor seating."}},
+    {"@type": "Question", "name": "What if I am running late for my table reservation?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Reserved tables hold for a 10 minute grace period past the start time. If you are running later than that, call or text (480) 476-1035."}},
     {"@type": "Question", "name": "Is there parking at Rack?",
      "acceptedAnswer": {"@type": "Answer", "text": "Yes. Rack has its own lot on the north side of the building, right off Scottsdale Rd."}},
     {"@type": "Question", "name": "How do I make a reservation?",
@@ -57,6 +59,14 @@
   <div class="wrap">
     <div class="mgrid" id="events-types"></div>
     <p style="margin-top:26px;color:var(--mut-2);font-size:.92rem" class="reveal">Requests go straight to <a href="#" data-cfg="mailDefault" class="tlink"></a>, the room's own inbox.</p>
+  </div>
+</section>
+
+<section class="band-tight bg-glass" id="slots">
+  <div class="wrap">
+    <div class="row-head reveal"><h2>Reserve Table Time</h2></div>
+    <p class="reveal" style="color:var(--mut);max-width:640px;margin-bottom:26px">Pick a day and a start time and we hold it from there. Requests are confirmed by call or text, and you pay at the table.</p>
+    <div id="slot-picker" class="reveal"></div>
   </div>
 </section>
 
@@ -94,6 +104,10 @@
         <p>Yes. The huge patio is dog friendly, with 3 outdoor pool tables, TVs, misters and plenty of outdoor seating.</p>
       </details>
       <details>
+        <summary>What if I am running late for my table?</summary>
+        <p>Your table holds for a 10 minute grace period past your start time. Later than that, call or text <a href="#" data-cfg="tel"></a> and we will do our best to shuffle things around.</p>
+      </details>
+      <details>
         <summary>Is there parking?</summary>
         <p>Yes. Rack has its own lot on the north side of the building, right off Scottsdale Rd.</p>
       </details>
@@ -107,6 +121,6 @@
 </main>
 
 <div id="footer-mount"></div>
-<script src="app.js?v=9"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

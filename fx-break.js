@@ -53,11 +53,11 @@
         g.restore();
       }
       if(n > 0){
-        g.beginPath(); g.arc(r, r, r * 0.42, 0, 7); g.fillStyle = '#F6F2E9'; g.fill();
+        g.beginPath(); g.arc(r, r * 0.72, r * 0.40, 0, 7); g.fillStyle = '#F6F2E9'; g.fill();
         g.fillStyle = '#151515';
-        g.font = '700 ' + (r * 0.5) + 'px Inter, sans-serif';
+        g.font = '700 ' + (r * 0.46) + 'px Inter, sans-serif';
         g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillText(String(n), r, r * 1.04);
+        g.fillText(String(n), r, r * 0.75);
       }
       baseSprites[n] = c;
     }
@@ -80,7 +80,7 @@
     ctx.globalAlpha = Math.min(1, alpha);
     ctx.save();
     ctx.translate(x, y);
-    ctx.rotate(rot);
+    ctx.rotate(rot * 0.45);
     ctx.drawImage(baseSprites[n], -s, -s, s * 2, s * 2);
     ctx.restore();
     ctx.drawImage(glossSprite, x - s, y - s, s * 2, s * 2);
@@ -138,7 +138,31 @@
   ];
   var MARKERS = {1:1,2:1,3:1,4:1,5:1,6:1,8:1};
 
-  var P_GROW0=0.015, P_GROW1=0.20, P_CUE0=0.22, P_HIT=0.295, P_END=0.92;
+  var P_GROW0=0.015, P_GROW1=0.18, P_STICK0=0.19, P_PULL=0.24, P_STRIKE=0.285, P_HIT=0.34, P_END=0.94;
+
+  /* the cue stick: slides in from the top, lines up, pulls back, strikes */
+  function drawStick(cx, tipY, alpha){
+    if(alpha <= 0) return;
+    var L = vh * 0.52, ang = 0.10; // slight tilt for depth
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(cx, tipY);
+    ctx.rotate(ang);
+    var grad = ctx.createLinearGradient(0, 0, 0, -L);
+    grad.addColorStop(0, '#E8D9BC');   // ferrule end
+    grad.addColorStop(0.04, '#C89F6B');
+    grad.addColorStop(0.6, '#8B5E34');
+    grad.addColorStop(1, '#241608');   // butt wrap
+    ctx.beginPath();
+    ctx.moveTo(-3.2, 0); ctx.lineTo(3.2, 0);
+    ctx.lineTo(6.5, -L); ctx.lineTo(-6.5, -L);
+    ctx.closePath();
+    ctx.fillStyle = grad; ctx.fill();
+    ctx.fillStyle = '#3E6E9E'; // chalked tip
+    ctx.beginPath(); ctx.moveTo(-3.2, 0); ctx.lineTo(3.2, 0); ctx.lineTo(2.6, 3.4); ctx.lineTo(-2.6, 3.4); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    ctx.globalAlpha = 1;
+  }
 
   /* ---- the break itself is a real simulation, computed once and
      cached as a timeline. Balls ROLL (no gravity look): linear
@@ -283,13 +307,33 @@
         b = RACK_POS[i];
         drawBall(b.n, f.cx + b.x * f.r, f.cy + (b.y - TRI_CY) * f.r, 0, 1, f.r / R);
       }
-      if(p > P_CUE0){
-        var cq = clamp01((p - P_CUE0) / (P_HIT - P_CUE0));
-        var apexY = f.cy - TRI_CY * f.r;
-        var cy = (-R * 3) + ((apexY - 2 * R) - (-R * 3)) * easeIn(cq);
-        drawBall(0, f.cx, cy, cy / R, 1, 1);
+      var restY = 64 + R * 2.6; // cue waits near the top rail
+      var apexY = f.cy - TRI_CY * f.r;
+      if(p > P_STICK0 && p < P_STRIKE){
+        // cue ball set, stick slides in, draws back, then thrusts
+        drawBall(0, f.cx, restY, 0, clamp01((p - P_STICK0) / 0.02), 1);
+        var gap;
+        if(p < P_PULL){                 // slide in and address the ball
+          var a1 = clamp01((p - P_STICK0) / (P_PULL - P_STICK0));
+          gap = 90 - 82 * easeOut(a1);
+          drawStick(f.cx, restY - R - gap, a1);
+        }else{
+          var a2 = clamp01((p - P_PULL) / (P_STRIKE - P_PULL));
+          if(a2 < 0.7){ gap = 8 + 54 * (a2 / 0.7); }        // the pull-back
+          else{ gap = 62 - 62 * easeIn((a2 - 0.7) / 0.3); } // the strike
+          drawStick(f.cx, restY - R - gap, 1);
+        }
+        return true;
       }
-      return p > P_GROW0; // resting logo costs nothing; moving only once growing
+      if(p >= P_STRIKE){
+        // struck: the cue ball crosses the whole screen into the rack
+        var tq = clamp01((p - P_STRIKE) / (P_HIT - P_STRIKE));
+        var cy = restY + (apexY - 2 * R * (f.r / R) - restY) * tq;
+        drawBall(0, f.cx, cy, (cy - restY) / R, 1, 1);
+        drawStick(f.cx, restY - R + 2, 1 - tq * 2.2); // stick withdraws
+        return true;
+      }
+      return p > P_GROW0;
     }
 
     // ---- the break: play the cached collision simulation ----
