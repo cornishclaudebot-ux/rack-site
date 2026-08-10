@@ -363,8 +363,14 @@
     }
   }
 
-  /* ---- the This Week lead ball rolls the list and bumps tonight ---- */
+  /* ---- the This Week lead ball rolls the list and bumps tonight ----
+     Seamless-with-scroll rule: anchors are measured ONCE with the
+     section's reveal transitions forced to their final state, cached
+     in page space, and every frame derives viewport positions from
+     scrollY alone. No per-frame rect chasing, nothing mid-transition,
+     so the ball is a pure function of the scroll position. */
   var weekSlot = null, tonightBall = null, weekLooked = false, weekWq = 0;
+  var weekA = null; // cached page-space anchors {sx,sy,sw,tx,ty,tw}
   function weekEls(){
     if(weekLooked) return;
     weekLooked = true;
@@ -374,6 +380,34 @@
       tonightBall = sec.querySelector('#week-list .lrow.tonight .day-ball');
     }
   }
+  function weekAnchors(){
+    if(weekA) return weekA;
+    var sec = document.getElementById('week');
+    if(!sec || !weekSlot || !tonightBall) return null;
+    // settle the section NOW: reveals jump to their final geometry with
+    // transitions suppressed for this one measurement pass
+    var revs = sec.querySelectorAll('.reveal');
+    for(var i = 0; i < revs.length; i++){
+      revs[i].classList.add('in');
+      revs[i].style.transition = 'none';
+    }
+    void sec.offsetHeight; // reflow with final geometry
+    var sr = weekSlot.getBoundingClientRect();
+    var savedT = tonightBall.style.transform;
+    tonightBall.style.transform = 'none';
+    var tr = tonightBall.getBoundingClientRect();
+    tonightBall.style.transform = savedT;
+    if(!sr.width || !tr.width){
+      for(i = 0; i < revs.length; i++) revs[i].style.transition = '';
+      return null;
+    }
+    weekA = {sx:sr.left + sr.width/2, sy:sr.top + sr.height/2 + scrollY, sw:sr.width,
+             tx:tr.left + tr.width/2, ty:tr.top + tr.height/2 + scrollY, tw:tr.width};
+    requestAnimationFrame(function(){
+      for(var j = 0; j < revs.length; j++) revs[j].style.transition = '';
+    });
+    return weekA;
+  }
   function qFor(rect){
     return Math.max(0, Math.min(1, (vh * 0.96 - rect.top) / (vh * 0.66)));
   }
@@ -381,20 +415,32 @@
     weekEls();
     weekWq = 0;
     if(!weekSlot || !tonightBall) return false;
-    var tr = tonightBall.getBoundingClientRect();
-    if(!tr.width || tr.bottom < -vh * 0.5 || tr.top > vh * 1.4){ tonightBall.style.transform = ''; return false; }
-    var wq = clamp01((vh * 0.80 - tr.top) / (vh * 0.44));
+    // cheap page-space visibility gate before any measuring
+    var A = weekA || null;
+    var tTop = A ? (A.ty - A.tw/2 - scrollY) : (tonightBall.getBoundingClientRect().top);
+    if(!A && (tTop < -vh * 0.5 || tTop > vh * 1.4)){ tonightBall.style.transform = ''; return false; }
+    if(tTop < -vh * 0.5 || tTop > vh * 1.4){
+      tonightBall.style.transform = ''; weekSlot.classList.remove('lend'); return false;
+    }
+    A = weekAnchors();
+    if(!A) return false;
+    tTop = A.ty - A.tw/2 - scrollY;
+    var wq = clamp01((vh * 0.80 - tTop) / (vh * 0.44));
     weekWq = wq;
-    if(wq <= 0.02){ tonightBall.style.transform = ''; return false; }
-    var sr = weekSlot.getBoundingClientRect();
-    weekSlot.classList.remove('in');
-    var sx = sr.left + sr.width / 2, sy = sr.top + sr.height / 2;
-    var tx = tr.left + tr.width / 2, ty = tr.top + tr.height / 2;
+    if(wq <= 0.02){ tonightBall.style.transform = ''; weekSlot.classList.remove('lend'); return false; }
+    // hide the slot without touching its 'in' transition (no fade fight)
+    weekSlot.classList.add('lend');
+    var sx = A.sx, sy = A.sy - scrollY;
+    var tx = A.tx, ty = A.ty - scrollY;
+    var tr = {width:A.tw}, sr = {width:A.sw};
     var K = 0.85; // contact moment
     var x, y, scale, ballPx;
     if(wq <= K){
-      // roll down to the contact point, one ball-width left of tonight's ball
-      var e = easeOut(wq / K);
+      // roll down to the contact point, one ball-width left of tonight's
+      // ball. Smoothstep: zero velocity at both ends, so the ball eases
+      // in with the scroll instead of popping in at speed
+      var tt = wq / K;
+      var e = tt * tt * (3 - 2 * tt);
       var cxp = tx - tr.width * 1.02, cyp = ty;
       var mx = Math.min(sx, cxp) - 26;
       var u = 1 - e;
@@ -480,6 +526,7 @@
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     makeSprites();
     logoBox = null;
+    weekA = null;
     SIM = null; buildSim();
     wake();
   }
@@ -496,6 +543,12 @@
   }, {passive:true});
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) wake(); });
   setInterval(function(){
+    // late-loading content (reviews, live data) can shift layout: if the
+    // cached week anchors drifted, re-measure on the next roll frame
+    if(weekA && weekSlot && weekWq <= 0.02){
+      var srNow = weekSlot.getBoundingClientRect();
+      if(Math.abs((srNow.top + srNow.height/2 + scrollY) - weekA.sy) > 4) weekA = null;
+    }
     for(var i = 0; i < guides.length; i++){
       var g = guides[i], rect = g.el.getBoundingClientRect();
       if(g.el === weekSlot && weekWq > 0.02) continue;
