@@ -361,10 +361,36 @@ if(header) addEventListener('scroll',()=>header.classList.toggle('scrolled',scro
   document.getElementById('modalClose').addEventListener('click',close);
   modal.addEventListener('click',e=>{if(e.target===modal)close();});
   addEventListener('keydown',e=>{if(e.key==='Escape')close();});
-  document.getElementById('bookForm').addEventListener('submit',e=>{
+  document.getElementById('bookForm').addEventListener('submit',async e=>{
     e.preventDefault();
     const g=id=>document.getElementById(id).value;
     const type=evtTypeInput.value;
+    // live reservation path: instant, double-booking-proof
+    const ctx=window.__SLOT_CTX;
+    if(ctx&&window.RESERVE&&window.RESERVE.url){
+      try{
+        const r=await fetch(window.RESERVE.url+'/rest/v1/rpc/reserve_book',{method:'POST',
+          headers:{'Content-Type':'application/json','apikey':window.RESERVE.anonKey,'Authorization':'Bearer '+window.RESERVE.anonKey},
+          body:JSON.stringify({p_day:ctx.day,p_start:ctx.start,p_hours:ctx.hours,p_tables:ctx.tables,
+            p_name:g('fName'),p_phone:g('fPhone'),p_email:g('fEmail')})});
+        const out=await r.json();
+        if(out&&out.ok){
+          document.getElementById('bookForm').style.display='none';
+          const s=document.getElementById('modalSuccess');
+          s.querySelector('h4').textContent='Booked. Confirmation '+out.code;
+          s.querySelector('p').innerHTML='Your table is held, with a 10 minute grace period past your start time. Pay at the table. Save your code: <span class="em">'+out.code+'</span>';
+          s.classList.add('show');
+          window.__SLOT_CTX=null; ctx.refresh&&ctx.refresh();
+          return;
+        }
+        if(out&&out.error==='full'){
+          alert('That slot just filled up. Pick another time.');
+          window.__SLOT_CTX=null; ctx.refresh&&ctx.refresh();
+          document.getElementById('modal').classList.remove('open');document.body.style.overflow='';
+          return;
+        }
+      }catch(_){ /* fall through to the email path */ }
+    }
     const subject=`Rack: ${type} Request from ${g('fName')}`;
     const body=`Request: ${type}\nName: ${g('fName')}\nEmail: ${g('fEmail')}\nPhone: ${g('fPhone')}\nPreferred date: ${g('fDate')||"Flexible"}\nEstimated guests: ${g('fGuests')||"TBD"}\n\nDetails:\n${g('fMsg')}\n\nSent from the Rack website`;
     window.location.href=`mailto:${activeEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
@@ -672,6 +698,21 @@ document.querySelectorAll('.occ-card').forEach(card=>{
     }
     return out;
   }
+  const LIVE=()=>window.RESERVE&&window.RESERVE.url&&window.RESERVE.anonKey;
+  const CAP=()=>(window.RESERVE&&window.RESERVE.capacity)||10;
+  let avail=null; // hour_slot -> booked, for the selected day (live mode)
+  async function fetchAvail(d){
+    if(!LIVE()){avail=null;return;}
+    try{
+      const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      const r=await fetch(window.RESERVE.url+'/rest/v1/rpc/reserve_availability',{method:'POST',
+        headers:{'Content-Type':'application/json','apikey':window.RESERVE.anonKey,'Authorization':'Bearer '+window.RESERVE.anonKey},
+        body:JSON.stringify({p_day:iso})});
+      if(!r.ok) throw 0;
+      const rows=await r.json();
+      avail={}; rows.forEach(x=>{avail[x.hour_slot]=x.booked;});
+    }catch(_){ avail=null; }
+  }
   function render(){
     const d=days[selDay];
     host.innerHTML=`
@@ -681,8 +722,12 @@ document.querySelectorAll('.occ-card').forEach(card=>{
           <small>${dd.toLocaleDateString('en-US',{month:'short',day:'numeric'})}</small>
         </button>`).join('')}
       </div>
-      <div class="slot-grid">${slotsFor(d).map(s=>`
-        <button class="slot${selSlot===s.h?' on':''}${s.past?' gone':''}" data-h="${s.h}">${s.label}<small>$${s.rate}/hr per table</small></button>`).join('')}
+      <div class="slot-grid">${slotsFor(d).map(s=>{
+        const booked=avail?(avail[s.h]||0):null;
+        const full=booked!==null&&booked>=CAP();
+        const left=booked!==null?CAP()-booked:null;
+        const tag=full?'Full':(left!==null&&left<=3?left+' left · $'+s.rate+'/hr':'$'+s.rate+'/hr per table');
+        return `<button class="slot${selSlot===s.h?' on':''}${(s.past||full)?' gone':''}" data-h="${s.h}">${s.label}<small>${tag}</small></button>`;}).join('')}
       </div>
       <div class="slot-bar">
         <div class="slot-pick"><label>Tables</label>
@@ -692,7 +737,7 @@ document.querySelectorAll('.occ-card').forEach(card=>{
         <button class="pill pill-solid" id="slotGo" ${selSlot===null?'disabled style="opacity:.45;pointer-events:none"':''}>Request This Slot</button>
       </div>
       <p class="slot-note">Running late? Your table holds for a 10 minute grace period. Ages 21 &amp; over after 7 PM. Weekday lunch runs $5 per hour pool, 11:30 AM to 4 PM.</p>`;
-    host.querySelectorAll('.slot-day').forEach(b=>b.addEventListener('click',()=>{selDay=+b.dataset.i;selSlot=null;render();}));
+    host.querySelectorAll('.slot-day').forEach(b=>b.addEventListener('click',()=>{selDay=+b.dataset.i;selSlot=null;fetchAvail(days[selDay]).then(render);}));
     host.querySelectorAll('.slot:not(.gone)').forEach(b=>b.addEventListener('click',()=>{selSlot=+b.dataset.h;render();}));
     const go=document.getElementById('slotGo');
     if(go) go.addEventListener('click',()=>{
@@ -704,6 +749,9 @@ document.querySelectorAll('.occ-card').forEach(card=>{
       const t=document.getElementById('slotTables').value, hr=document.getElementById('slotHours').value;
       const m=document.getElementById('fMsg');
       if(m) m.value='Table time request: '+fmt(selSlot)+' start on '+dd.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+', '+t+' table(s) for '+hr+' hour(s), at $'+rate(dow,selSlot)+' per hour per table.';
+      window.__SLOT_CTX=LIVE()?{day:iso,start:selSlot,hours:+hr,tables:+t,refresh:()=>fetchAvail(days[selDay]).then(render)}:null;
+      const kicker=document.querySelector('.modal-top .k');
+      if(kicker) kicker.textContent=LIVE()?'Instant reservation':'Reservation & Event Request';
     });
   }
   render();

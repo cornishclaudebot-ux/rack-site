@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rack Reserve | Staff</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+  :root{color-scheme:dark}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#0F2149;color:#fff;font:15px/1.5 -apple-system,'Inter',sans-serif;padding:22px;max-width:760px;margin:0 auto}
+  h1{font-size:1.2rem;margin:14px 0 20px}
+  input,button,select{font:inherit;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;padding:11px 14px;min-height:44px}
+  button{cursor:pointer;background:#D1B575;color:#161006;border:0;font-weight:600}
+  button.ghost{background:rgba(255,255,255,.12);color:#fff}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+  .bk{background:rgba(255,255,255,.06);border-radius:16px;padding:16px;margin-bottom:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+  .bk.cancelled{opacity:.45}
+  .bk .who b{font-size:1.05rem}
+  .bk .who a{color:#7CC4DC;text-decoration:none}
+  .bk .meta{color:rgba(255,255,255,.7);font-size:.9rem}
+  .code{font-family:ui-monospace,monospace;color:#D1B575}
+  .empty{color:rgba(255,255,255,.6);padding:30px 0}
+  #msg{color:#7CC4DC;margin:10px 0}
+</style>
+</head>
+<body>
+<h1>Rack Reserve, staff view</h1>
+<div id="auth">
+  <div class="row">
+    <input type="email" id="email" placeholder="staff email" style="flex:1;min-width:220px">
+    <button id="send">Send sign-in link</button>
+  </div>
+  <div id="msg"></div>
+</div>
+<div id="app" style="display:none">
+  <div class="row">
+    <input type="date" id="day">
+    <button class="ghost" id="today">Today</button>
+    <button class="ghost" id="reload">Refresh</button>
+    <span id="cap" class="meta"></span>
+  </div>
+  <div id="list"></div>
+</div>
+<script src="reserve-config.js?v=1"></script>
+<script type="module">
+  const cfg = window.RESERVE || {};
+  const msg = t => document.getElementById('msg').textContent = t;
+  if(!cfg.url || !cfg.anonKey){ msg('reserve-config.js is not filled in yet.'); }
+  else{
+    const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2');
+    const sb = createClient(cfg.url, cfg.anonKey);
+    const fmt = h => { const hh=h%24, ap=hh>=12?'PM':'AM'; let d=Math.floor(hh%12); if(d===0)d=12; return d+(h%1?':30':'')+' '+ap; };
+
+    document.getElementById('send').onclick = async () => {
+      const email = document.getElementById('email').value.trim();
+      if(!email) return;
+      const { error } = await sb.auth.signInWithOtp({ email, options:{ emailRedirectTo: location.href } });
+      msg(error ? error.message : 'Link sent. Open it on this device.');
+    };
+
+    async function load(){
+      const day = document.getElementById('day').value;
+      const { data, error } = await sb.from('bookings').select('*').eq('day', day).order('start_hour');
+      const list = document.getElementById('list');
+      if(error){ list.innerHTML = '<div class="empty">'+error.message+'</div>'; return; }
+      if(!data.length){ list.innerHTML = '<div class="empty">Nothing booked for this day.</div>'; return; }
+      list.innerHTML = data.map(b => `
+        <div class="bk ${b.status}">
+          <div class="who">
+            <b>${fmt(Number(b.start_hour))}</b> · ${b.tables} table${b.tables>1?'s':''} · ${b.hours} hr<br>
+            ${b.name} · <a href="tel:${b.phone}">${b.phone}</a><br>
+            <span class="meta">${b.status} · <span class="code">${b.code}</span></span>
+          </div>
+          <div class="row" style="margin:0">
+            ${b.status==='confirmed'?`<button class="ghost" data-act="seated" data-id="${b.id}">Seated</button>
+            <button class="ghost" data-act="cancelled" data-id="${b.id}">Cancel</button>`:''}
+          </div>
+        </div>`).join('');
+      list.querySelectorAll('button[data-act]').forEach(btn => btn.onclick = async () => {
+        await sb.from('bookings').update({ status: btn.dataset.act }).eq('id', btn.dataset.id);
+        load();
+      });
+    }
+
+    function setToday(){
+      const n = new Date();
+      document.getElementById('day').value =
+        n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');
+    }
+    document.getElementById('today').onclick = () => { setToday(); load(); };
+    document.getElementById('reload').onclick = load;
+    document.getElementById('day').onchange = load;
+
+    sb.auth.onAuthStateChange((_e, session) => {
+      document.getElementById('auth').style.display = session ? 'none' : '';
+      document.getElementById('app').style.display = session ? '' : 'none';
+      if(session){ setToday(); load(); }
+    });
+  }
+</script>
+</body>
+</html>
