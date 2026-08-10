@@ -608,3 +608,22 @@ document.querySelectorAll('.occ-card').forEach(card=>{
     card.classList.toggle('open');
   });
 });
+
+/* ---------- the racked game on the table (the logo's rack, on the felt) ---------- */
+(function(){
+  const pt=document.querySelector('.pool-table'); if(!pt) return;
+  const W=158, d=W/5.35, r=d/2, rowH=d*0.87;
+  const H=rowH*4+d;
+  let html='<div class="felt-rack" aria-hidden="true" style="height:'+Math.round(H)+'px">';
+  html+='<svg class="frame" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="50,1 99,97 1,97" fill="none" stroke="#141519" stroke-width="3.6" stroke-linejoin="round" opacity=".92"/></svg>';
+  let n=1;
+  for(let row=0;row<5;row++){
+    for(let i=0;i<=row;i++){
+      const x=W/2+(i-row/2)*d-r, y=row*rowH;
+      html+='<span class="fb" style="left:'+x.toFixed(1)+'px;top:'+y.toFixed(1)+'px">'+ballSVG(n++,Math.round(d))+'</span>';
+    }
+  }
+  html+='</div>';
+  const firstGrid=pt.querySelector('.mgrid-3');
+  if(firstGrid) firstGrid.insertAdjacentHTML('beforebegin',html);
+})();
