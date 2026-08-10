@@ -184,7 +184,7 @@ function buildModal(){
   const d = document.createElement('div');
   d.innerHTML = `
   <div class="modal-overlay" id="modal">
-    <div class="modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
       <div class="modal-top">
         <div class="k">Reservation &amp; Event Request</div>
@@ -258,6 +258,8 @@ if(header) addEventListener('scroll',()=>header.classList.toggle('scrolled',scro
     btn.setAttribute('aria-expanded',String(open));
     btn.innerHTML=open?'Close':`<span class="ball-glyph">${ballSVG(8,15)}</span>&nbsp;Menu`;
     document.body.style.overflow=open?'hidden':'';
+    if(open){ setTimeout(()=>{const a1=ov.querySelector('.menu-links a'); if(a1) a1.focus();},80); }
+    else btn.focus();
   }
   btn.addEventListener('click',()=>set(!ov.classList.contains('open')));
   ov.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>set(false)));
@@ -306,9 +308,18 @@ if(header) addEventListener('scroll',()=>header.classList.toggle('scrolled',scro
   };
 })();
 
-// hero video: kick autoplay (in-app browsers often ignore the attribute)
+// hero video: two tiers (phone default, 720 on big screens), autoplay kick
 (function(){
   const v=document.querySelector('.hero-video'); if(!v) return;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){
+    const s0=v.querySelector('source'); if(s0) s0.remove();
+    v.removeAttribute('autoplay'); v.load();
+    return;
+  }
+  if(innerWidth>=860){
+    const s=v.querySelector('source');
+    if(s&&s.src.indexOf('phone')>-1){ s.src='assets/hero-reel-720.mp4'; v.load(); }
+  }
   const kick=()=>{ if(v.paused) v.play().catch(()=>{}); };
   kick();
   v.addEventListener('canplay',kick);
@@ -356,8 +367,14 @@ if(header) addEventListener('scroll',()=>header.classList.toggle('scrolled',scro
     document.getElementById('bookForm').style.display='block';
     document.getElementById('modalSuccess').classList.remove('show');
     modal.classList.add('open'); document.body.style.overflow='hidden';
+    window.__modalOpener=document.activeElement;
+    setTimeout(()=>{const f=document.getElementById('fName'); if(f) f.focus();},60);
   };
-  function close(){modal.classList.remove('open');document.body.style.overflow='';}
+  function close(){
+    modal.classList.remove('open');document.body.style.overflow='';
+    if(window.__modalOpener&&window.__modalOpener.focus){window.__modalOpener.focus();}
+    window.__modalOpener=null;
+  }
   document.getElementById('modalClose').addEventListener('click',close);
   modal.addEventListener('click',e=>{if(e.target===modal)close();});
   addEventListener('keydown',e=>{if(e.key==='Escape')close();});
@@ -393,10 +410,24 @@ if(header) addEventListener('scroll',()=>header.classList.toggle('scrolled',scro
     }
     const subject=`Rack: ${type} Request from ${g('fName')}`;
     const body=`Request: ${type}\nName: ${g('fName')}\nEmail: ${g('fEmail')}\nPhone: ${g('fPhone')}\nPreferred date: ${g('fDate')||"Flexible"}\nEstimated guests: ${g('fGuests')||"TBD"}\n\nDetails:\n${g('fMsg')}\n\nSent from the Rack website`;
-    window.location.href=`mailto:${activeEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const inApp=/Instagram|FBAN|FBAV|FB_IAB/i.test(navigator.userAgent);
+    if(!inApp) window.location.href=`mailto:${activeEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     document.getElementById('bookForm').style.display='none';
     document.getElementById('successEmail').textContent=activeEmail;
-    document.getElementById('modalSuccess').classList.add('show');
+    const sPanel=document.getElementById('modalSuccess');
+    if(inApp){
+      sPanel.querySelector('h4').textContent='One tap to finish';
+      sPanel.querySelector('p').innerHTML=`In-app browsers block email, so call or text <a href="tel:${CONFIG.phoneRaw}" style="color:#fff">${CONFIG.phone}</a> and we confirm on the spot, or copy your request and send it from your mail app.`;
+      let cp=document.getElementById('copyReq');
+      if(!cp){
+        cp=document.createElement('button'); cp.id='copyReq'; cp.type='button';
+        cp.className='pill pill-glass'; cp.style.margin='10px auto 0';
+        sPanel.insertBefore(cp, sPanel.querySelector('.success-fallback'));
+      }
+      cp.textContent='Copy my request';
+      cp.onclick=()=>{ navigator.clipboard&&navigator.clipboard.writeText('To: '+activeEmail+'\n'+subject+'\n\n'+body).then(()=>{cp.textContent='Copied';}); };
+    }
+    sPanel.classList.add('show');
   });
 })();
 
@@ -508,12 +539,15 @@ function renderReviews(){
     const next=(i+REVIEWS.length)%REVIEWS.length;
     if(next===cur) return;
     cards[cur].classList.add('exit'); cards[cur].classList.remove('active');
+    cards[cur].setAttribute('aria-hidden','true');
     const old=cur; setTimeout(()=>cards[old].classList.remove('exit'),520);
     cards[next].classList.add('active');
+    cards[next].removeAttribute('aria-hidden');
     dots[cur].classList.remove('on'); dots[next].classList.add('on');
     cur=next;
     if(manual) restart();
   }
+  cards.forEach((c2,i2)=>{ if(i2!==0) c2.setAttribute('aria-hidden','true'); });
   function restart(){
     if(timer) clearInterval(timer);
     if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
@@ -548,6 +582,8 @@ function renderReviews(){
   const box=host.querySelector('.rv-box');
   box.addEventListener('mouseenter',()=>{ if(timer) clearInterval(timer); timer=null; });
   box.addEventListener('mouseleave',restart);
+  box.addEventListener('focusin',()=>{ if(timer) clearInterval(timer); timer=null; });
+  box.addEventListener('focusout',restart);
   restart();
   const agg=document.getElementById('rv-agg');
   if(agg&&window.__RV_META){
@@ -602,9 +638,12 @@ setInterval(fxTick,500); // safety net for in-app browsers that swallow scroll e
   const HOURS={1:[16,25],2:[16,25],3:[11.5,25],4:[11.5,26],5:[11.5,26],6:[14,26],0:[14,25]};
   const y=(dow+6)%7; const [o,c]=HOURS[dow]; const [oy,cy]=HOURS[y===0?0:(dow+6)%7]||[0,0];
   const h=now.getHours()+now.getMinutes()/60;
-  const openNow=(h>=o&&h<Math.min(c,24)) || (h<((HOURS[(dow+6)%7]||[0,24])[1]-24));
-  const closeT=c>24?((c-24)+' AM'):((c===24?12:c-12)+' PM');
-  const tonight=(window.RACK&&RACK.WEEK)?RACK.WEEK[(dow+6)%7]:null;
+  const yClose=(HOURS[(dow+6)%7]||[0,24])[1];
+  const afterMidnight=h<(yClose-24);
+  const openNow=(h>=o&&h<Math.min(c,24)) || afterMidnight;
+  const closeFor=cc=>cc>24?((cc-24)+' AM'):((cc===24?12:cc-12)+' PM');
+  const closeT=afterMidnight?closeFor(yClose):closeFor(c);
+  const tonight=WEEK[(dow+6)%7];
   const line=document.createElement('span');
   line.className='tonight-line';
   line.innerHTML=(openNow?'Open now until '+closeT:'Opens at '+(o%1? Math.floor(o)+':30':(o>12?o-12:o))+(o>=12?' PM':' AM'))+
@@ -630,12 +669,7 @@ fetch('reviews.json?t='+Date.now())
     if(j&&Array.isArray(j.reviews)&&j.reviews.length){ REVIEWS=j.reviews; window.__RV_META=j.meta||null; }
     renderReviews();
   });
-fetch('videos.json?t='+Date.now())
-  .then(r=>r.ok?r.json():null).catch(()=>null)
-  .then(j=>{
-    if(j&&Array.isArray(j.videos)&&j.videos.length) VIDEOS=j.videos;
-    renderVideos();
-  });
+renderVideos();
 
 /* ---------- console signature ---------- */
 console.log('%cRACK','font:400 26px "DM Serif Display",serif;color:#D1B575');
@@ -645,14 +679,18 @@ window.RACK = { CONFIG, WEEK, EVENT_TYPES, IC, ballSVG };
 
 /* ---------- clickable occasion cards (private events) ---------- */
 document.querySelectorAll('.occ-card').forEach(card=>{
+  const toggle=card.querySelector('.occ-toggle');
+  const setOpen=open=>{
+    card.classList.toggle('open',open);
+    if(toggle) toggle.setAttribute('aria-expanded',String(open));
+  };
   card.addEventListener('click',e=>{
     const cta=e.target.closest('.occ-cta');
     if(cta){
-      e.preventDefault();
       if(typeof window.openBooking==='function') window.openBooking(cta.getAttribute('data-book'));
       return;
     }
-    card.classList.toggle('open');
+    if(e.target.closest('.occ-toggle')||!card.classList.contains('open')) setOpen(!card.classList.contains('open'));
   });
 });
 
@@ -685,10 +723,14 @@ document.querySelectorAll('.occ-card').forEach(card=>{
   // open/close in 24h decimal per weekday, Sun=0 (close past midnight = >24)
   const HOURS={1:[16,25],2:[16,25],3:[11.5,25],4:[11.5,26],5:[11.5,26],6:[14,26],0:[14,25]};
   const fmt=h=>{const hh=h%24;const ap=hh>=12?'PM':'AM';let d=Math.floor(hh%12);if(d===0)d=12;return d+(h%1?':30':'')+' '+ap;};
-  const rate=(dow,h)=>{const hh=h%24;if(h<19&&h>=8)return 8;return (dow===5||dow===6)?18:15;};
+  const rate=(dow,h)=>{
+    if(h>=11.5&&h<16&&(dow===3||dow===4||dow===5)) return 5;  // weekday lunch
+    if(h<19&&h>=8) return 8;
+    return (dow===5||dow===6)?18:15;
+  };
   const days=[];const now=new Date();
   for(let i=0;i<7;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);days.push(d);}
-  let selDay=0, selSlot=null;
+  let selDay=0, selSlot=null, selTables='1', selHours='2';
   function slotsFor(d){
     const dow=d.getDay();const [open,close]=HOURS[dow];const out=[];
     const nowH=now.getHours()+now.getMinutes()/60;
@@ -731,14 +773,17 @@ document.querySelectorAll('.occ-card').forEach(card=>{
       </div>
       <div class="slot-bar">
         <div class="slot-pick"><label>Tables</label>
-          <select id="slotTables"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+          <select id="slotTables">${['1','2','3','4'].map(v=>`<option${v===selTables?' selected':''}>${v}</option>`).join('')}</select></div>
         <div class="slot-pick"><label>Hours</label>
-          <select id="slotHours"><option>1</option><option selected>2</option><option>3</option></select></div>
+          <select id="slotHours">${(()=>{const dow2=d.getDay();const close=HOURS[dow2][1];const maxH=selSlot===null?3:Math.max(1,Math.min(3,Math.floor(close-selSlot)));return ['1','2','3'].filter(v=>+v<=maxH).map(v=>`<option${v===selHours?' selected':''}>${v}</option>`).join('');})()}</select></div>
         <button class="pill pill-solid" id="slotGo" ${selSlot===null?'disabled style="opacity:.45;pointer-events:none"':''}>Request This Slot</button>
       </div>
       <p class="slot-note">Running late? Your table holds for a 10 minute grace period. Ages 21 &amp; over after 7 PM. Weekday lunch runs $5 per hour pool, 11:30 AM to 4 PM.</p>`;
-    host.querySelectorAll('.slot-day').forEach(b=>b.addEventListener('click',()=>{selDay=+b.dataset.i;selSlot=null;fetchAvail(days[selDay]).then(render);}));
-    host.querySelectorAll('.slot:not(.gone)').forEach(b=>b.addEventListener('click',()=>{selSlot=+b.dataset.h;render();}));
+    host.querySelectorAll('.slot-day').forEach(b=>b.addEventListener('click',()=>{selDay=+b.dataset.i;selSlot=null;fetchAvail(days[selDay]).then(()=>{render();const f=host.querySelector('.slot-day.on');if(f)f.focus();});}));
+    host.querySelectorAll('.slot:not(.gone)').forEach(b=>b.addEventListener('click',()=>{selSlot=+b.dataset.h;render();const f=host.querySelector('.slot.on');if(f)f.focus();}));
+    const tSel=document.getElementById('slotTables'), hSel=document.getElementById('slotHours');
+    if(tSel) tSel.addEventListener('change',()=>{selTables=tSel.value;});
+    if(hSel) hSel.addEventListener('change',()=>{selHours=hSel.value;});
     const go=document.getElementById('slotGo');
     if(go) go.addEventListener('click',()=>{
       if(selSlot===null||typeof window.openBooking!=='function') return;
@@ -747,8 +792,9 @@ document.querySelectorAll('.occ-card').forEach(card=>{
       const iso=dd.getFullYear()+'-'+String(dd.getMonth()+1).padStart(2,'0')+'-'+String(dd.getDate()).padStart(2,'0');
       const f=document.getElementById('fDate'); if(f) f.value=iso;
       const t=document.getElementById('slotTables').value, hr=document.getElementById('slotHours').value;
+      let cost=0; for(let k=0;k<+hr;k++) cost+=rate(dow,selSlot+k);
       const m=document.getElementById('fMsg');
-      if(m) m.value='Table time request: '+fmt(selSlot)+' start on '+dd.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+', '+t+' table(s) for '+hr+' hour(s), at $'+rate(dow,selSlot)+' per hour per table.';
+      if(m) m.value='Table time request: '+fmt(selSlot)+' start on '+dd.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+', '+t+' table(s) for '+hr+' hour(s). Estimated $'+(cost*+t)+' total at the posted per-table rates.';
       window.__SLOT_CTX=LIVE()?{day:iso,start:selSlot,hours:+hr,tables:+t,refresh:()=>fetchAvail(days[selDay]).then(render)}:null;
       const kicker=document.querySelector('.modal-top .k');
       if(kicker) kicker.textContent=LIVE()?'Instant reservation':'Reservation & Event Request';

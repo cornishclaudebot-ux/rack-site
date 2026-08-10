@@ -9,14 +9,14 @@
 <meta property="og:title" content="Rack | Old Town Scottsdale's Premium Pool Lounge">
 <meta property="og:description" content="Pool, cocktails, sports and a huge dog friendly patio in the heart of Old Town Scottsdale. Open until 2 AM Thursday through Saturday.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="assets/interior-mural.jpg">
+<meta property="og:image" content="https://cornishclaudebot-ux.github.io/rack-site/assets/interior-mural.jpg">
 <meta name="theme-color" content="#0F2149">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="styles.css?v=13">
+<link rel="stylesheet" href="styles.css?v=15">
 <script>document.documentElement.classList.add('js');</script>
 <style>
 /* critical hero rules, inlined so a stale stylesheet can never shift layout mid-typing */
@@ -76,8 +76,8 @@
 <!-- HERO: Rack's own highlight reel, carried over from their current site -->
 <section class="hero-stage bg-glass" id="top">
   <div class="hero-pin">
-    <video class="hero-video" autoplay muted loop playsinline preload="auto" poster="assets/hero-poster.jpg" aria-hidden="true">
-      <source src="assets/hero-reel.mp4" type="video/mp4">
+    <video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="assets/hero-poster.jpg" aria-hidden="true">
+      <source src="assets/hero-reel-phone.mp4" type="video/mp4">
     </video>
     <div class="hero-shade" aria-hidden="true"></div>
     <img src="assets/wordmark.png" alt="Rack" class="hero-logo">
@@ -93,7 +93,8 @@
     <div class="hero-meta">
       <span>Old Town Scottsdale</span><span class="dot">·</span>
       <span>Ages 21 &amp; over after 7 PM</span><span class="dot">·</span>
-      <a href="#" data-cfg="tel"></a>
+      <a href="#" data-cfg="tel"></a><span class="dot">·</span>
+      <a href="#" data-directions target="_blank" rel="noopener">Directions</a>
     </div>
   </div>
 </section>
@@ -158,17 +159,17 @@
     <div class="mgrid-3">
       <div class="amen reveal">
         <div class="price">$8<small> / hour</small></div>
-        <h4>Every Day, Open to 7 PM</h4>
+        <h4>Every Day, Open to 7 PM, Per Table</h4>
         <p>Day rate on every table. $5 per hour with weekday lunch, 11:30 AM to 4 PM.</p>
       </div>
       <div class="amen reveal d1">
         <div class="price">$15<small> / hour</small></div>
-        <h4>Sunday to Thursday Nights</h4>
+        <h4>Sunday to Thursday Nights, Per Table</h4>
         <p>7 PM to close.</p>
       </div>
       <div class="amen reveal d2">
         <div class="price">$18<small> / hour</small></div>
-        <h4>Friday &amp; Saturday Nights</h4>
+        <h4>Friday &amp; Saturday Nights, Per Table</h4>
         <p>7 PM to close. Weekends move fast; reserve ahead for your group.</p>
       </div>
     </div>
@@ -320,9 +321,9 @@
 </main>
 
 <div id="footer-mount"></div>
-<script src="app.js?v=12"></script>
-<script src="fx-break.js?v=8"></script>
-<script src="fx-table.js?v=5"></script>
+<script src="app.js?v=14"></script>
+<script src="fx-break.js?v=9"></script>
+<script src="fx-table.js?v=6"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 /* Zero-lag map: initializes lazily at the final view, entrance is a

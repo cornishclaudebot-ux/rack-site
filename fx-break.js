@@ -487,7 +487,13 @@
   collectGuides();
   size();
   addEventListener('scroll', wake, {passive:true});
-  addEventListener('resize', size, {passive:true});
+    var lastW = window.innerWidth, lastH = window.innerHeight;
+  addEventListener('resize', function(){
+    // ignore mobile URL-bar collapse: rebuild only on real size changes
+    if(window.innerWidth === lastW && Math.abs(window.innerHeight - lastH) < lastH * 0.15) return;
+    lastW = window.innerWidth; lastH = window.innerHeight;
+    size();
+  }, {passive:true});
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) wake(); });
   setInterval(function(){
     for(var i = 0; i < guides.length; i++){

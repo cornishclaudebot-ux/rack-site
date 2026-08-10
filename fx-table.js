@@ -333,7 +333,12 @@
     }, {threshold:0.05}).observe(host);
   }
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) wake(); });
-  addEventListener('resize', function(){ measure(); wake(); }, {passive:true});
+    var lastW2 = window.innerWidth;
+  addEventListener('resize', function(){
+    if(window.innerWidth === lastW2) return;
+    lastW2 = window.innerWidth;
+    measure(); wake();
+  }, {passive:true});
 
   measure();
   rackUp();
