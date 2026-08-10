@@ -457,28 +457,35 @@ html.balls-static .sec-ball{opacity:1}
    charcoal-black, pearl diamond sights (3 per rail section), tight
    black pockets, tournament-blue cloth, and the rectangular Diamond
    light hanging over the felt with warm light pooling beneath. */
-.table-light{position:relative;width:min(58%,560px);margin:6vh auto -30px;z-index:3;pointer-events:none}
-.table-light .bar{position:relative;height:30px;border-radius:8px;
-  background:linear-gradient(180deg,#17171A,#050506 78%);
-  box-shadow:0 4px 14px rgba(0,0,0,.55), inset 0 -3px 6px rgba(255,236,190,.28)}
-.table-light .bar::after{content:"";position:absolute;left:6%;right:6%;bottom:-2px;height:4px;border-radius:3px;
-  background:linear-gradient(90deg,rgba(255,238,200,.0),rgba(255,238,200,.85),rgba(255,238,200,.0));
-  filter:blur(1px)}
-.table-light .rod{position:absolute;bottom:100%;width:3px;height:44px;background:linear-gradient(180deg,rgba(0,0,0,0),#1A1A1E)}
-.table-light .rod.r1{left:18%}.table-light .rod.r2{right:18%}
-.table-light .glow{position:absolute;top:22px;left:50%;transform:translateX(-50%);width:150%;height:190px;
-  background:radial-gradient(58% 100% at 50% 0%,rgba(255,241,205,.34),rgba(255,241,205,.10) 55%,rgba(255,241,205,0) 78%);
-  pointer-events:none}
+.table-light{position:relative;width:min(62%,600px);margin:0 auto -10px;padding-top:76px;
+  margin-bottom:96px;pointer-events:none;z-index:3}
+.table-light .chain{position:absolute;top:0;width:2px;height:80px;
+  background:linear-gradient(180deg,rgba(58,58,62,0),#3A3A3E 30%)}
+.table-light .chain.c1{left:20%}.table-light .chain.c2{right:20%}
+.lightbox{position:relative;height:56px;background:linear-gradient(180deg,#1A1B1E,#0B0B0D 70%);
+  clip-path:polygon(5.5% 0,94.5% 0,100% 100%,0 100%);
+  filter:drop-shadow(0 12px 26px rgba(0,0,0,.5))}
+.lightbox .glass{position:absolute;inset:9px 7.5% 8px;clip-path:polygon(1.6% 0,98.4% 0,100% 100%,0 100%);
+  background:linear-gradient(180deg,#12503A,#0C5D3F 45%,#178457);
+  box-shadow:inset 0 -7px 15px rgba(240,255,250,.38), inset 0 4px 9px rgba(0,0,0,.5);
+  display:flex;align-items:center;justify-content:center}
+.lightbox .glass span{font-family:'DM Serif Display',serif;color:var(--gold);letter-spacing:.34em;
+  font-size:.92rem;text-transform:uppercase;text-shadow:0 0 12px rgba(255,235,170,.45)}
+.lightbox::after{content:"";position:absolute;left:4%;right:4%;bottom:-3px;height:5px;border-radius:3px;
+  background:linear-gradient(90deg,rgba(236,248,250,0),rgba(236,248,250,.9),rgba(236,248,250,0));filter:blur(1.5px)}
+.table-light .pool-glow{position:absolute;top:118px;left:50%;transform:translateX(-50%);width:170%;height:250px;
+  background:radial-gradient(55% 100% at 50% 0%,rgba(226,244,248,.30),rgba(226,244,248,.08) 55%,rgba(226,244,248,0) 78%)}
+@media(max-width:640px){.table-light{width:84%;margin-bottom:70px}}
 .pool-table{--line:rgba(255,255,255,.24);--mut:rgba(255,255,255,.85);--mut-2:rgba(255,255,255,.6);
   position:relative;color:#fff;border-radius:26px;margin-top:0;
   background:
-    radial-gradient(70% 52% at 50% 6%,rgba(255,244,214,.20),rgba(255,244,214,0) 60%),
-    linear-gradient(168deg,#4E97B3,#3A7A97 46%,#2F6883);
-  border:26px solid #17181B;
+    radial-gradient(70% 52% at 50% 6%,rgba(230,246,250,.24),rgba(230,246,250,0) 60%),
+    linear-gradient(168deg,#56AECB,#3D8CAB 46%,#2F7190 82%,#235871);
+  border:26px solid #0E0E10;
   box-shadow:0 30px 70px rgba(0,0,0,.5), inset 0 0 110px rgba(6,18,28,.38);
   padding:clamp(28px,5vw,58px)}
 .pool-table::before{content:"";position:absolute;inset:-19px;border-radius:16px;pointer-events:none;
-  background:linear-gradient(180deg,#26272B,#101013 62%,#1C1D21);z-index:-1;
+  background:linear-gradient(180deg,#2A2B2F,#0E0E10 58%,#1A1B1E);z-index:-1;
   box-shadow:0 2px 0 rgba(255,255,255,.06) inset}
 .pool-table::after{content:"";position:absolute;inset:0;border-radius:4px;pointer-events:none;
   box-shadow:inset 0 2px 10px rgba(0,0,0,.5)}
@@ -518,7 +525,7 @@ html.balls-static .sec-ball{opacity:1}
 /* ---------- reviews: rounded box carousel ---------- */
 .rv-box{position:relative;background:var(--panel);border-radius:28px;max-width:860px;margin:0 auto;
   padding:clamp(28px,5vw,54px);box-shadow:0 18px 44px rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.08)}
-.rv-stage{position:relative;overflow:hidden;border-radius:18px;touch-action:pan-y;cursor:grab}
+.rv-stage{position:relative;overflow:hidden;border-radius:18px;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none}
 .rv-stage:active{cursor:grabbing}
 .rv-box .rvw.drag{transition:none}
 .rv-box .rvw{position:absolute;top:0;left:0;right:0;border:0;padding:0;display:flex;flex-direction:column;gap:16px;

@@ -467,11 +467,15 @@ function renderReviews(){
   const cards=[...host.querySelectorAll('.rvw')];
   const dots=[...host.querySelectorAll('.rv-dot')];
   const stage=document.getElementById('rvStage');
-  // reserve the tallest card's height so nothing shifts
-  requestAnimationFrame(()=>{
+  // reserve the tallest card's height (re-measure once webfonts land,
+  // so long cards like Shaun's never clip at the bottom)
+  function fitStage(){
     let h=0; cards.forEach(c=>{ h=Math.max(h,c.offsetHeight); });
-    if(h) stage.style.minHeight=h+'px';
-  });
+    if(h) stage.style.minHeight=(h+12)+'px';
+  }
+  requestAnimationFrame(fitStage);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>setTimeout(fitStage,50));
+  addEventListener('resize',fitStage,{passive:true});
   let cur=0, timer=null;
   function go(i,manual){
     const next=(i+REVIEWS.length)%REVIEWS.length;
@@ -508,8 +512,8 @@ function renderReviews(){
     dragging=false;
     const c=cards[cur];
     c.classList.remove('drag'); c.style.transform='';
-    if(dx<-60) go(cur+1,true);
-    else if(dx>60) go(cur-1,true);
+    if(dx<-40) go(cur+1,true);
+    else if(dx>40) go(cur-1,true);
     dx=0;
   }
   stage.addEventListener('pointerup',endDrag);
