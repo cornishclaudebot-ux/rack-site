@@ -10,13 +10,13 @@
 <meta property="og:description" content="Pool, cocktails, sports and a huge dog friendly patio in the heart of Old Town Scottsdale. Open until 2 AM Thursday through Saturday.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="assets/interior-mural.jpg">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0F2149">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=8">
 <script>document.documentElement.classList.add('js');</script>
 <style>
 /* critical hero rules, inlined so a stale stylesheet can never shift layout mid-typing */
@@ -97,6 +97,8 @@
   </div>
 </section>
 
+<div class="marquee-band" aria-hidden="true"><div class="marquee-track"><span>Pool · Sports · Cocktails · Kitchen Until Late · Huge Dog Friendly Patio · Pool · Sports · Cocktails · Kitchen Until Late · Huge Dog Friendly Patio · </span><span>Pool · Sports · Cocktails · Kitchen Until Late · Huge Dog Friendly Patio · Pool · Sports · Cocktails · Kitchen Until Late · Huge Dog Friendly Patio · </span></div></div>
+
 <!-- STATEMENT -->
 <section class="band bg-steel">
   <div class="wrap">
@@ -137,6 +139,17 @@
     <p class="mega-sub reveal">Pool is the whole point. Tables across the room, three more under the misters on the patio, and electronic darts when you want a different game.</p>
   </div>
   <div class="wrap">
+    <div class="table-light reveal" aria-hidden="true"><span class="rod r1"></span><span class="rod r2"></span><div class="bar"></div><div class="glow"></div></div>
+    <div class="pool-table reveal">
+      <span class="pocket pk-tl"></span><span class="pocket pk-tr"></span>
+      <span class="pocket pk-bl"></span><span class="pocket pk-br"></span>
+      <span class="pocket pk-tm"></span><span class="pocket pk-bm"></span>
+      <span class="sight st-t1"></span><span class="sight st-t2"></span><span class="sight st-t3"></span>
+      <span class="sight st-t4"></span><span class="sight st-t5"></span><span class="sight st-t6"></span>
+      <span class="sight st-b1"></span><span class="sight st-b2"></span><span class="sight st-b3"></span>
+      <span class="sight st-b4"></span><span class="sight st-b5"></span><span class="sight st-b6"></span>
+      <span class="sight st-l1"></span><span class="sight st-l2"></span><span class="sight st-l3"></span>
+      <span class="sight st-r1"></span><span class="sight st-r2"></span><span class="sight st-r3"></span>
     <div class="mgrid-3">
       <div class="amen reveal">
         <div class="price">$8<small> / hour</small></div>
@@ -159,7 +172,8 @@
       <div class="amen reveal d1"><h4>Electronic Darts</h4><p>Boards ready next to the tables. Loser racks the next game.</p></div>
       <div class="amen reveal d2"><h4>Sports On</h4><p>Your favorite teams head to head on TVs across the bar, inside and out.</p></div>
     </div>
-    <div class="reveal" style="margin-top:5vh;display:flex;gap:12px;flex-wrap:wrap">
+    </div>
+    <div class="reveal" style="margin-top:5vh;display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
       <a href="book.html" data-book="table" class="pill pill-solid">Reserve Tables</a>
     </div>
   </div>
@@ -205,7 +219,7 @@
   <div class="wrap">
     <div class="rv-agg reveal" id="rv-agg"></div>
     <p class="reveal" style="text-align:center;margin:-3vh auto 6vh;max-width:640px;color:var(--mut-2);font-size:.85rem;letter-spacing:.08em;text-transform:uppercase">"The only true pool hall in Scottsdale" · Arizona Foothills Magazine</p>
-    <div class="rv-grid" id="rv-grid"></div>
+    <div id="rv-box"></div>
   </div>
 </section>
 
@@ -270,6 +284,9 @@
   </div>
 </section>
 
+
+<div class="marquee-band" aria-hidden="true"><div class="marquee-track"><span>Old Town Scottsdale · Since 2017 · Ages 21 &amp; Over After 7 PM · Open Until 2 AM Thu to Sat · Old Town Scottsdale · Since 2017 · Ages 21 &amp; Over After 7 PM · Open Until 2 AM Thu to Sat · </span><span>Old Town Scottsdale · Since 2017 · Ages 21 &amp; Over After 7 PM · Open Until 2 AM Thu to Sat · Old Town Scottsdale · Since 2017 · Ages 21 &amp; Over After 7 PM · Open Until 2 AM Thu to Sat · </span></div></div>
+
 <!-- VISIT -->
 <section class="band bg-brass" id="visit" data-ball="8">
   <div class="wrap">
@@ -298,8 +315,8 @@
 </main>
 
 <div id="footer-mount"></div>
-<script src="app.js?v=3"></script>
-<script src="fx-break.js?v=2"></script>
+<script src="app.js?v=7"></script>
+<script src="fx-break.js?v=6"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 /* Zero-lag map: initializes lazily at the final view, entrance is a

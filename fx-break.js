@@ -1,15 +1,23 @@
 /* ============================================================
-   fx-break.js — RACK's one earned effect.
-   The wordmark's A is a racked triangle; scrolling breaks it.
-   Phase 1 (hero): the rack materializes from the logo, the cue
-   ball strikes, fifteen balls scatter ballistically. Scrubbing
-   back reverses it (pure function of scroll position).
-   Phase 2 (page): numbered guide balls roll in ahead of the
-   scroll and park in each section's .sec-ball slot, handing off
-   to the DOM marker. The 8-ball ends the run at Visit.
-   Classic script, self-guarded, DPR-clamped, rAF only while
-   something is actually moving. Static fallback: the DOM ball
-   markers themselves (shown via .balls-static).
+   fx-break.js — RACK's one earned effect, round 4.
+   THE LOGO IS THE BREAK. The fifteen balls that make up the
+   wordmark's A are live from the first frame (the hero swaps
+   to a letters-only wordmark and this canvas renders the A's
+   rack, numbered 1-15 exactly like the logo). On scroll they
+   grow out of the logo and center themselves while the rest of
+   the page fades back; the cue ball drops from the top, and
+   the pack breaks per the measured physics of a real centered
+   break (Belk's Hertzian simulation via Dr. Dave, see
+   research/BREAK-PHYSICS-AND-COLORS.md): back corners rocket
+   forward carrying the energy, back-middle drives straight
+   down the impact axis, the middle ball stays nearly dead,
+   the apex rebounds toward the cue but can never pass through
+   it, and the cue squats after contact. Balls bank off the
+   side and top cushions and the spread runs DOWN the page.
+   Numbered marker balls keep rolling ahead of the scroll and
+   park in each section's slot; the This Week lead ball rolls
+   down the list and bumps tonight. All of it is a pure
+   function of scroll position: scrub back, it un-breaks.
    ============================================================ */
 (function(){
   var reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -67,9 +75,9 @@
 
   function drawBall(n, x, y, rot, alpha, scale){
     if(alpha <= 0 || scale <= 0) return;
-    if(x < -R * 2 || x > vw + R * 2 || y < -R * 2 || y > vh + R * 2) return;
     var s = R * (scale || 1);
-    ctx.globalAlpha = alpha;
+    if(x < -s * 2 || x > vw + s * 2 || y < -s * 2 || y > vh + s * 2) return;
+    ctx.globalAlpha = Math.min(1, alpha);
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(rot);
@@ -79,84 +87,229 @@
     ctx.globalAlpha = 1;
   }
 
-  /* ---- phase 1: the break (viewport-space, hero is sticky) ---- */
+  /* ---- geometry: the A's rack, measured from wordmark.png ----
+     A center at (0.4078 w, 0.4707 h) of the logo box; logo ball
+     radius = 0.0602 of logo height. Rows numbered 1-15 in the
+     logo's own sequential order. */
+  var A_CX = 0.4078, A_CY = 0.4707, A_R = 0.0602;
   var stage = document.querySelector('.hero-stage');
   var heroLogo = document.querySelector('.hero-logo');
-  var logoC = null; // measured wordmark center: the rack breaks out of the logo's A
+  if(heroLogo){
+    // the balls leave the wordmark, so the wordmark gives them up:
+    // letters-only layer under the live canvas rack (original file
+    // stays in place for reduced-motion and no-JS visitors)
+    var pre = new Image();
+    pre.onload = function(){ heroLogo.src = 'assets/wordmark-letters.png'; wake(); };
+    pre.src = 'assets/wordmark-letters.png';
+  }
+  var logoBox = null;
   function measureLogo(){
-    logoC = null;
+    logoBox = null;
     if(!heroLogo) return;
     var r = heroLogo.getBoundingClientRect();
-    if(r.width) logoC = {x:r.left + r.width / 2, y:r.top + r.height * 0.52};
+    if(r.width) logoBox = {x:r.left, y:r.top, w:r.width, h:r.height};
   }
-  // per-ball scatter: fixed table, no runtime randomness, scrub-reversible
-  var SCAT = [
-    {a:262,s:1.15},{a:284,s:0.95},{a:305,s:1.20},{a:322,s:0.85},{a:340,s:1.05},
-    {a:357,s:1.25},{a:15, s:0.90},{a:33, s:1.10},{a:52, s:0.80},{a:74, s:1.20},
-    {a:96, s:1.00},{a:118,s:1.25},{a:141,s:0.85},{a:160,s:1.10},{a:200,s:1.00}
-  ];
-  // standard rack rows (unit offsets around the origin)
+
+  // rack positions in the LOGO's order: 1 at the apex, 15 bottom-right
   var RACK_POS = [];
   (function(){
-    var order = [1,9,2,10,8,3,11,7,14,4,5,13,15,6,12], k = 0;
+    var n = 1;
     for(var row = 0; row < 5; row++){
       for(var i = 0; i <= row; i++){
-        RACK_POS.push({n:order[k++], x:(i - row / 2) * 2.05, y:row * 1.78});
+        RACK_POS.push({n:n++, x:(i - row / 2) * 2.05, y:row * 1.78});
       }
     }
   })();
+  var TRI_CY = 3.56;
+
+  /* Real-break exit table by rack position (screen: 0=right, 90=down;
+     the cue strikes from above, so "forward" = down the page).
+     Source spec: back corners 1.00 at +/-30 deg forward; back middle
+     0.47 straight forward; back 2nd/4th 0.46 near-forward; row2 0.28
+     back-diagonals; row3 outer 0.25 back-diagonals; row4 outer 0.23
+     flat sideways; row4 inner 0.045 slow forward; center ball 0.02
+     dead; apex 0.21 straight back. */
+  var EXIT = [
+    {a:270, s:0.21},                                              // 1 apex: rebounds at the cue
+    {a:230, s:0.28},{a:310, s:0.28},                              // 2,3
+    {a:226, s:0.25},{a:90,  s:0.02},{a:314, s:0.25},              // 4, 5 (dead center), 6
+    {a:188, s:0.23},{a:108, s:0.045},{a:72, s:0.045},{a:352, s:0.23}, // 7,8,9,10
+    {a:120, s:1.00},{a:88,  s:0.46},{a:90, s:0.47},{a:92, s:0.46},{a:60, s:1.00} // 11..15: corners rocket
+  ];
+  var MARKERS = {1:1,2:1,3:1,4:1,5:1,6:1,8:1};
+
+  var P_GROW0=0.015, P_GROW1=0.20, P_CUE0=0.22, P_HIT=0.295, P_END=0.92;
+
+  /* ---- the break itself is a real simulation, computed once and
+     cached as a timeline. Balls ROLL (no gravity look): linear
+     cloth-friction decay, a slight downhill tilt so the spread
+     runs down the page, cushion banks at 0.75 restitution, and
+     true ball-ball collisions (elastic, equal mass) so nothing
+     ever passes through anything. Scroll scrubs the timeline. ---- */
+  var SIM = null;
+  var SIM_T = 5.6;          // seconds of roll represented
+  var SIM_DT = 1 / 120, SIM_SAMPLE = 2;
+  function buildSim(){
+    var V = vh * 0.92;      // corner-ball launch speed (they carry the break)
+    var MU = V / 5.2;       // linear decel: slow balls die first, corners last
+    var TILT = 30;          // the table leans down-page: rolling, not falling
+    var RW = 0.75, RB = 0.95; // cushion / ball restitution (research values)
+    var topWall = 64 + R;
+    var cx = vw / 2, cy = vh * 0.42;
+    var n = 16, i, j;
+    var px = new Float64Array(n), py = new Float64Array(n),
+        vx = new Float64Array(n), vy = new Float64Array(n),
+        rt = new Float64Array(n);
+    for(i = 0; i < 15; i++){
+      px[i] = cx + RACK_POS[i].x * R;
+      py[i] = cy + (RACK_POS[i].y - TRI_CY) * R;
+      var rad = EXIT[i].a * Math.PI / 180;
+      vx[i] = Math.cos(rad) * EXIT[i].s * V;
+      vy[i] = Math.sin(rad) * EXIT[i].s * V;
+    }
+    px[15] = cx; py[15] = cy - TRI_CY * R - 2 * R;   // cue at contact
+    vx[15] = 0;  vy[15] = -0.32 * V;                 // rebounds off the pack
+    var steps = Math.round(SIM_T / SIM_DT);
+    var frames = [];
+    for(var s = 0; s <= steps; s++){
+      if(s % SIM_SAMPLE === 0){
+        var f = new Float64Array(n * 3);
+        for(i = 0; i < n; i++){ f[i*3] = px[i]; f[i*3+1] = py[i]; f[i*3+2] = rt[i]; }
+        frames.push(f);
+      }
+      for(i = 0; i < n; i++){
+        vy[i] += TILT * SIM_DT;
+        var sp = Math.hypot(vx[i], vy[i]);
+        if(sp > 0){
+          var sp2 = Math.max(0, sp - MU * SIM_DT);
+          vx[i] *= sp2 / sp; vy[i] *= sp2 / sp;
+        }
+        px[i] += vx[i] * SIM_DT; py[i] += vy[i] * SIM_DT;
+        if(px[i] < R){ px[i] = R + (R - px[i]); vx[i] = -vx[i] * RW; }
+        if(px[i] > vw - R){ px[i] = (vw - R) - (px[i] - (vw - R)); vx[i] = -vx[i] * RW; }
+        if(py[i] < topWall){ py[i] = topWall + (topWall - py[i]); vy[i] = -vy[i] * RW; }
+        rt[i] += (vx[i] >= 0 ? 1 : -1) * Math.hypot(vx[i], vy[i]) * SIM_DT / R;
+      }
+      // ball-ball: elastic, equal mass; they bounce off each other for real
+      for(i = 0; i < n; i++){
+        for(j = i + 1; j < n; j++){
+          var dx = px[j] - px[i], dy = py[j] - py[i];
+          var d2 = dx * dx + dy * dy, min = 2 * R;
+          if(d2 > 0 && d2 < min * min){
+            var d = Math.sqrt(d2), nx = dx / d, ny = dy / d;
+            var overlap = (min - d) / 2;
+            px[i] -= nx * overlap; py[i] -= ny * overlap;
+            px[j] += nx * overlap; py[j] += ny * overlap;
+            var rvx = vx[j] - vx[i], rvy = vy[j] - vy[i];
+            var rel = rvx * nx + rvy * ny;
+            if(rel < 0){
+              var imp = -(1 + RB) * rel / 2;
+              vx[i] -= imp * nx; vy[i] -= imp * ny;
+              vx[j] += imp * nx; vy[j] += imp * ny;
+            }
+          }
+        }
+      }
+    }
+    SIM = frames;
+  }
+  function simAt(tFrac, i){
+    // tFrac 0..1 across SIM_T; linear interp between cached frames
+    var ft = tFrac * (SIM.length - 1);
+    var a = Math.floor(ft), b = Math.min(SIM.length - 1, a + 1), m = ft - a;
+    var fa = SIM[a], fb = SIM[b];
+    return {
+      x: fa[i*3] + (fb[i*3] - fa[i*3]) * m,
+      y: fa[i*3+1] + (fb[i*3+1] - fa[i*3+1]) * m,
+      r: fa[i*3+2] + (fb[i*3+2] - fa[i*3+2]) * m
+    };
+  }
+
   function heroP(){
     if(!stage) return 1;
     var total = stage.offsetHeight - vh;
     return Math.max(0, Math.min(1, (-stage.getBoundingClientRect().top) / Math.max(1, total)));
   }
   function easeOut(t){ return 1 - Math.pow(1 - t, 3); }
-
-  function drawBreak(p){
-    if(p <= 0.005 || p >= 0.85) return p > 0.005; // done when scattered past view
-    if(!logoC) measureLogo();
-    var ox = logoC ? logoC.x : vw / 2, oy = (logoC ? logoC.y : vh * 0.36) - R * 3.55;
-    var moving = true;
-    // rack materializes out of the logo's A
-    var form = Math.max(0, Math.min(1, (p - 0.02) / 0.05));
-    // cue ball rises to the foot of the triangle
-    if(p < 0.085){
-      var cq = Math.max(0, Math.min(1, (p - 0.025) / 0.06));
-      if(cq > 0){
-        var cy = (vh + R * 3) + ((oy + R * 9) - (vh + R * 3)) * easeOut(cq);
-        drawBall(0, ox, cy, cq * 4, Math.min(1, cq * 2), 1);
-      }
-    }
-    if(form <= 0) return moving;
-    if(p < 0.085){
-      // formed (or forming) triangle, centered on the logo
-      for(var i = 0; i < RACK_POS.length; i++){
-        var b = RACK_POS[i];
-        drawBall(b.n, ox + b.x * R * form, oy + b.y * R * form, 0, form, form);
-      }
-      return moving;
-    }
-    // scatter: ballistic, deterministic in p
-    var t = (p - 0.085) * 2.4;
-    for(var j = 0; j < RACK_POS.length; j++){
-      var rp = RACK_POS[j], sc = SCAT[j];
-      var rad = sc.a * Math.PI / 180;
-      var sx = ox + rp.x * R, sy = oy + rp.y * R;
-      var x = sx + Math.cos(rad) * sc.s * t * vw * 0.62;
-      var y = sy + Math.sin(rad) * sc.s * t * vh * 0.5 + (vh * 1.1) * t * t;
-      var fade = p > 0.6 ? Math.max(0, 1 - (p - 0.6) / 0.2) : 1;
-      var dist = sc.s * t * vw * 0.62;
-      drawBall(rp.n, x, y, dist / R * (j % 2 ? 1 : -1) * 0.9, fade, 1);
-    }
-    // cue joins the scatter
-    var cx2 = ox + Math.cos(190 * Math.PI / 180) * 0.6 * t * vw * 0.62;
-    var cy2 = oy + R * 6 + Math.sin(190 * Math.PI / 180) * 0.6 * t * vh * 0.5 + (vh * 1.1) * t * t;
-    drawBall(0, cx2, cy2, t * 5, p > 0.6 ? Math.max(0, 1 - (p - 0.6) / 0.2) : 1, 1);
-    return moving;
+  function easeIn(t){ return t * t * t; }
+  function backOut(t){ var c = 1.70158; t -= 1; return 1 + t * t * ((c + 1) * t + c); }
+  function clamp01(t){ return Math.max(0, Math.min(1, t)); }
+  function fold(v, lo, hi){
+    var range = hi - lo;
+    if(range <= 0) return lo;
+    var t = (v - lo) % (2 * range);
+    if(t < 0) t += 2 * range;
+    return t <= range ? lo + t : hi - (t - range);
   }
 
-  /* ---- phase 2: guide balls into section slots ---- */
-  var guides = []; // {n, el (slot), side}
+  function formation(p){
+    if(!logoBox) measureLogo();
+    var ax = logoBox ? logoBox.x + logoBox.w * A_CX : vw / 2;
+    var ay = logoBox ? logoBox.y + logoBox.h * A_CY : vh * 0.30;
+    var ar = logoBox ? Math.max(2.5, logoBox.h * A_R) : R * 0.35;
+    var g = clamp01((p - P_GROW0) / (P_GROW1 - P_GROW0));
+    var e = backOut(g);
+    return {
+      cx: ax + (vw / 2 - ax) * e,
+      cy: ay + (vh * 0.42 - ay) * e,
+      r:  ar + (R - ar) * e,
+      g:  g
+    };
+  }
+
+  /* the stage dims while the balls take it: a veil under the balls */
+  function veilAlpha(p){
+    if(p <= P_GROW0) return 0;
+    if(p < 0.24) return 0.55 * clamp01((p - P_GROW0) / (0.24 - P_GROW0));
+    if(p < 0.62) return 0.55;
+    return 0.55 * clamp01(1 - (p - 0.62) / 0.22);
+  }
+
+  function drawBreak(p){
+    var v = veilAlpha(p);
+    if(v > 0.005){
+      ctx.globalAlpha = v;
+      ctx.fillStyle = '#081226';
+      ctx.fillRect(0, 0, vw, vh);
+      ctx.globalAlpha = 1;
+    }
+    if(p >= P_END) return false;
+    var f = formation(p);
+    var i, b;
+
+    if(p < P_HIT){
+      // the logo's rack: live from frame one, growing to center stage
+      for(i = 0; i < RACK_POS.length; i++){
+        b = RACK_POS[i];
+        drawBall(b.n, f.cx + b.x * f.r, f.cy + (b.y - TRI_CY) * f.r, 0, 1, f.r / R);
+      }
+      if(p > P_CUE0){
+        var cq = clamp01((p - P_CUE0) / (P_HIT - P_CUE0));
+        var apexY = f.cy - TRI_CY * f.r;
+        var cy = (-R * 3) + ((apexY - 2 * R) - (-R * 3)) * easeIn(cq);
+        drawBall(0, f.cx, cy, cy / R, 1, 1);
+      }
+      return p > P_GROW0; // resting logo costs nothing; moving only once growing
+    }
+
+    // ---- the break: play the cached collision simulation ----
+    if(!SIM) buildSim();
+    var tFrac = clamp01((p - P_HIT) / (P_END - P_HIT));
+    var fadeAll = p > 0.80 ? clamp01(1 - (p - 0.80) / 0.12) : 1;
+    for(i = 0; i < 15; i++){
+      b = RACK_POS[i];
+      var s = simAt(tFrac, i);
+      var isMk = MARKERS[b.n] === 1;
+      var fade = fadeAll * (isMk ? 1 : (p > 0.62 ? clamp01(1 - (p - 0.62) / 0.16) : 1));
+      drawBall(b.n, s.x, s.y, s.r, fade, 1);
+    }
+    var cs = simAt(tFrac, 15);
+    drawBall(0, cs.x, cs.y, cs.r, fadeAll * (p > 0.70 ? clamp01(1 - (p - 0.70) / 0.15) : 1), 1);
+    return true;
+  }
+
+  /* ---- guide balls into section slots (the same numbers that broke) ---- */
+  var guides = [];
   function collectGuides(){
     guides = [];
     var secs = document.querySelectorAll('[data-ball]');
@@ -165,14 +318,68 @@
       if(slot) guides.push({n:+secs[i].getAttribute('data-ball'), el:slot, side:(i % 2 ? 1 : -1)});
     }
   }
+
+  /* ---- the This Week lead ball rolls the list and bumps tonight ---- */
+  var weekSlot = null, tonightBall = null, weekLooked = false, weekWq = 0;
+  function weekEls(){
+    if(weekLooked) return;
+    weekLooked = true;
+    var sec = document.getElementById('week');
+    if(sec){
+      weekSlot = sec.querySelector('.sec-ball');
+      tonightBall = sec.querySelector('#week-list .lrow.tonight .day-ball');
+    }
+  }
   function qFor(rect){
-    // 0 when the slot is a viewport below, 1 when it settles in reading position
     return Math.max(0, Math.min(1, (vh * 0.96 - rect.top) / (vh * 0.66)));
   }
+  function drawWeekRoll(){
+    weekEls();
+    weekWq = 0;
+    if(!weekSlot || !tonightBall) return false;
+    var tr = tonightBall.getBoundingClientRect();
+    if(!tr.width || tr.bottom < -vh * 0.5 || tr.top > vh * 1.4){ tonightBall.style.transform = ''; return false; }
+    var wq = clamp01((vh * 0.80 - tr.top) / (vh * 0.44));
+    weekWq = wq;
+    if(wq <= 0.02){ tonightBall.style.transform = ''; return false; }
+    var sr = weekSlot.getBoundingClientRect();
+    weekSlot.classList.remove('in');
+    var sx = sr.left + sr.width / 2, sy = sr.top + sr.height / 2;
+    var tx = tr.left + tr.width / 2, ty = tr.top + tr.height / 2;
+    var K = 0.85; // contact moment
+    var x, y, scale, ballPx;
+    if(wq <= K){
+      // roll down to the contact point, one ball-width left of tonight's ball
+      var e = easeOut(wq / K);
+      var cxp = tx - tr.width * 1.02, cyp = ty;
+      var mx = Math.min(sx, cxp) - 26;
+      var u = 1 - e;
+      x = u * u * sx + 2 * u * e * mx + e * e * cxp;
+      y = sy + (cyp - sy) * e;
+      ballPx = sr.width + (tr.width - sr.width) * e;
+      scale = ballPx / (2 * R);
+      tonightBall.style.transform = '';
+      drawBall(1, x, y, (y - sy) / R * 0.9, 1, scale);
+      return true;
+    }
+    // THE STOP SHOT: the 1-ball kills its momentum in the vacated spot,
+    // tonight's ball takes all of it and flies right across the row
+    var st = (wq - K) / (1 - K);
+    var s2 = 1 - Math.pow(1 - st, 2);
+    ballPx = tr.width; scale = ballPx / (2 * R);
+    x = (tx - tr.width * 1.02) + (tx - (tx - tr.width * 1.02)) * Math.min(1, st * 3);
+    y = ty;
+    var fly = (vw - tx) + tr.width * 2; // across all the words and off the row
+    tonightBall.style.transform = 'translateX(' + (s2 * fly).toFixed(1) + 'px) rotate(' + (s2 * fly / 1.6).toFixed(0) + 'deg)';
+    drawBall(1, x, y, 0, 1, scale);
+    return wq < 1;
+  }
+
   function drawGuides(){
     var moving = false;
     for(var i = 0; i < guides.length; i++){
       var g = guides[i];
+      if(g.el === weekSlot && weekWq > 0.02) continue;
       var rect = g.el.getBoundingClientRect();
       if(rect.bottom < -vh || rect.top > vh * 1.5){ g.el.classList.remove('in'); continue; }
       var q = qFor(rect);
@@ -182,24 +389,37 @@
       moving = true;
       var e = easeOut(q);
       var tx = rect.left + rect.width / 2, ty = rect.top + rect.height / 2;
-      // quadratic bezier from an upper diagonal entry down into the slot
-      var p0x = tx + g.side * Math.min(vw * 0.38, 420), p0y = ty - vh * 0.85;
-      var p1x = tx + g.side * 70, p1y = ty - vh * 0.28;
-      var u = 1 - e;
-      var x = u * u * p0x + 2 * u * e * p1x + e * e * tx;
-      var y = u * u * p0y + 2 * u * e * p1y + e * e * ty;
-      drawBall(g.n, x, y, (x - tx) / R * -0.8, Math.min(1, q * 6) * (0.35 + 0.65 * e), 1);
+      // every marker ball ROLLS down the screen: enters up top, banks off
+      // the near screen edge (spin flips at the bump), rolls into its slot
+      var edgeX = g.side < 0 ? R + 2 : vw - R - 2;
+      var startX = Math.max(R, Math.min(vw - R, edgeX - g.side * Math.min(vw * 0.55, 620)));
+      var p0y = ty - vh * 0.95, e1y = ty - vh * 0.40;
+      var L1 = Math.hypot(edgeX - startX, e1y - p0y);
+      var L2 = Math.hypot(tx - edgeX, ty - e1y);
+      var d = e * (L1 + L2);
+      var x, y, dirSign;
+      if(d <= L1){
+        var k1 = d / Math.max(1, L1);
+        x = startX + (edgeX - startX) * k1; y = p0y + (e1y - p0y) * k1;
+        dirSign = (edgeX - startX) >= 0 ? 1 : -1;
+      }else{
+        var k2 = (d - L1) / Math.max(1, L2);
+        x = edgeX + (tx - edgeX) * k2; y = e1y + (ty - e1y) * k2;
+        dirSign = (tx - edgeX) >= 0 ? 1 : -1;
+      }
+      drawBall(g.n, x, y, (d / R) * dirSign * 0.85, Math.min(1, q * 10) * (0.35 + 0.65 * e), rect.width / (2 * R));
     }
     return moving;
   }
 
-  /* ---- frame loop: run only while something moves ---- */
+  /* ---- frame loop ---- */
   var running = false, idleFrames = 0;
   function frame(){
     ctx.clearRect(0, 0, vw, vh);
     var m1 = drawBreak(heroP());
+    var m3 = drawWeekRoll();
     var m2 = drawGuides();
-    if(m1 || m2){ idleFrames = 0; } else { idleFrames++; }
+    if(m1 || m2 || m3){ idleFrames = 0; } else { idleFrames++; }
     if(idleFrames > 12){ running = false; return; }
     requestAnimationFrame(frame);
   }
@@ -215,7 +435,8 @@
     canvas.style.width = vw + 'px'; canvas.style.height = vh + 'px';
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     makeSprites();
-    logoC = null; // re-measure at next draw (hero transform settles after resize)
+    logoBox = null;
+    SIM = null; buildSim();
     wake();
   }
 
@@ -224,10 +445,10 @@
   addEventListener('scroll', wake, {passive:true});
   addEventListener('resize', size, {passive:true});
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) wake(); });
-  // safety net: if rAF is ever throttled, markers still park (class-only, no draw)
   setInterval(function(){
     for(var i = 0; i < guides.length; i++){
       var g = guides[i], rect = g.el.getBoundingClientRect();
+      if(g.el === weekSlot && weekWq > 0.02) continue;
       if(qFor(rect) >= 0.985) g.el.classList.add('in');
     }
   }, 900);

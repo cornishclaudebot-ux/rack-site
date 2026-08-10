@@ -1,14 +1,20 @@
 /* ============================================================
    RACK · OLD TOWN SCOTTSDALE · shared styles
    System: Hi Ibiza minimal (house System B, Stratus shape).
-   Token remap: Rack Gold #D1B575 on black/charcoal, serif
-   display voice (DM Serif Display, matches the RACK wordmark),
-   Inter body. Metaphor: the gold rail of a pool table under
-   low light. Zero ornament; gold hairlines only.
+   Round 3 palette (Aiden's direction): high-end jewel felts.
+   Royal blue and Rolex-family emerald section backgrounds,
+   white type, Rack Gold rails, Diamond-felt ice blue as the
+   interactive accent. Serif display voice (DM Serif Display),
+   Inter body. The page is the table; the felts are tournament
+   royal and championship green.
    ============================================================ */
 :root{
-  --bg:#000;
-  --panel:#101011;
+  --bg:#0F2149;            /* deep royal base */
+  --royal-1:#0F2149;
+  --royal-2:#1B3C8C;        /* royal blue, rich */
+  --emerald-1:#07301F;
+  --emerald-2:#0C5D3F;      /* Rolex-family green */
+  --panel:#0D1B3A;
   --white:#fff;
   --mut:rgba(255,255,255,.64);
   --mut-2:rgba(255,255,255,.38);
@@ -58,7 +64,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 
 /* ---------- nav (injected by app.js) ---------- */
 header.site{position:fixed;top:0;left:0;right:0;z-index:1000;transition:background .4s,backdrop-filter .4s}
-header.site.scrolled{background:rgba(0,0,0,.72);backdrop-filter:blur(16px)}
+header.site.scrolled{background:rgba(9,20,46,.74);backdrop-filter:blur(16px)}
 .nav{max-width:100%;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:16px 22px;gap:16px}
 .brand img{height:30px;width:auto}
 .nav-right{display:flex;align-items:center;gap:10px}
@@ -67,7 +73,7 @@ header.site.scrolled{background:rgba(0,0,0,.72);backdrop-filter:blur(16px)}
 @media(max-width:560px){.nav-book{display:none}.brand img{height:24px}}
 
 /* fullscreen menu overlay */
-.menu-overlay{position:fixed;inset:0;z-index:1500;background:#000;display:flex;flex-direction:column;
+.menu-overlay{position:fixed;inset:0;z-index:1500;background:#081633;display:flex;flex-direction:column;
   padding:110px 24px 40px;opacity:0;pointer-events:none;transition:opacity .45s var(--ease);overflow-y:auto}
 .menu-overlay.open{opacity:1;pointer-events:auto}
 .menu-links{display:flex;flex-direction:column;align-items:center;gap:6px;margin:auto 0}
@@ -83,11 +89,11 @@ header.site.scrolled{background:rgba(0,0,0,.72);backdrop-filter:blur(16px)}
 /* ---------- layout ---------- */
 section{position:relative}
 
-/* section backdrops: Rack black and charcoal, the brass one warmed
-   with a faint gold cast (lamplight over the felt) */
-.bg-glass{background:linear-gradient(180deg,#0a0a0a,#1c1d1f)}
-.bg-steel{background:linear-gradient(180deg,#1c1d1f,#0a0a0a)}
-.bg-brass{background:radial-gradient(120% 90% at 50% 0%,#211e17,#0a0a0a 72%)}
+/* section backdrops: the two jewel felts, alternating; the brass
+   slot is the teal crossover where royal meets emerald */
+.bg-glass{background:linear-gradient(180deg,var(--royal-1),var(--royal-2))}
+.bg-steel{background:linear-gradient(180deg,var(--emerald-2),var(--emerald-1))}
+.bg-brass{background:radial-gradient(120% 90% at 50% 0%,#0D4A44,var(--royal-1) 78%)}
 .wrap{max-width:var(--maxw);margin:0 auto;padding:0 22px}
 .band{padding:15vh 0}
 .band-tight{padding:9vh 0}
@@ -122,7 +128,7 @@ section{position:relative}
   gap:34px;text-align:center;overflow:hidden;padding:0 20px}
 .hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
 .hero-shade{position:absolute;inset:0;z-index:1;pointer-events:none;
-  background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.44) 50%,rgba(0,0,0,.74))}
+  background:linear-gradient(180deg,rgba(4,10,26,.55),rgba(4,10,26,.42) 50%,rgba(15,33,73,.88))}
 .hero-pin > :not(.hero-video):not(.hero-shade){position:relative;z-index:2}
 @media(prefers-reduced-motion:reduce){.hero-video{display:none}}
 .hero-logo{width:min(420px,72vw);will-change:transform,opacity}
@@ -187,7 +193,7 @@ section{position:relative}
 .mcardlink{display:block;height:100%}
 .mcard{background:var(--panel);border-radius:var(--r);padding:28px 24px;min-height:230px;height:100%;display:flex;
   flex-direction:column;transition:background .3s,transform .4s var(--ease)}
-.mcardlink:hover .mcard,.mcard:hover{background:#17171a;transform:translateY(-4px)}
+.mcardlink:hover .mcard,.mcard:hover{background:#12244D;transform:translateY(-4px)}
 .mcard .num{font-size:.8rem;letter-spacing:.12em;color:var(--gold-dim);margin-bottom:auto}
 .mcard h3{font-size:1.35rem;margin:18px 0 8px;letter-spacing:.01em}
 .mcard p{color:var(--mut);font-size:.92rem;font-weight:300}
@@ -247,7 +253,7 @@ section{position:relative}
 
 /* ---------- highlight video strip (their real footage) ---------- */
 .vgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.vcard{position:relative;border-radius:var(--r);overflow:hidden;background:var(--panel);aspect-ratio:16/9}
+.vcard{position:relative;border-radius:var(--r);overflow:hidden;background:#08142E;aspect-ratio:16/9}
 .vcard video{width:100%;height:100%;object-fit:cover;display:block}
 .vcard .vplay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   background:rgba(0,0,0,.25);transition:background .3s;cursor:pointer;border:0;width:100%}
@@ -302,7 +308,7 @@ section{position:relative}
 @keyframes mapSettle{from{transform:scale(1.14);opacity:0}to{transform:scale(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){#themap{transform:none;opacity:1}#themap.map-settle{animation:none}}
 .map-card{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:500;width:max-content;max-width:92%;
-  background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  background:rgba(9,20,46,.68);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
   border-radius:18px;padding:16px 24px;text-align:center;transition:background .25s}
 .map-card:hover{background:rgba(0,0,0,.8)}
 .mc-name{font-weight:600;font-size:1rem}
@@ -358,7 +364,7 @@ footer.site{padding:14vh 22px 40px}
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(10px);z-index:2000;
   display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:.35s}
 .modal-overlay.open{opacity:1;pointer-events:auto}
-.modal{background:#101011;border:1px solid var(--line);border-radius:calc(var(--r) + 4px);max-width:520px;width:100%;
+.modal{background:#0E1C3C;border:1px solid var(--line);border-radius:calc(var(--r) + 4px);max-width:520px;width:100%;
   max-height:92vh;overflow-y:auto;position:relative;transform:translateY(26px) scale(.98);transition:.45s var(--ease)}
 .modal-overlay.open .modal{transform:none}
 .modal-top{padding:30px 32px 20px}
@@ -403,21 +409,133 @@ footer.site{padding:14vh 22px 40px}
 /* fixed canvas: the break + guide balls roll above content, under chrome */
 #fx-break{position:fixed;inset:0;z-index:950;pointer-events:none}
 
-/* section marker slots: a real ball parks here (canvas hands off to DOM) */
-.sec-ball{position:relative;width:44px;height:44px;margin:0 auto 20px;opacity:0;
-  transform:translateY(-16px) scale(.55);transition:opacity .4s var(--ease),transform .5s var(--ease)}
+/* section marker slots: a real ball parks here. The canvas ball rolls
+   to exactly this spot, then the DOM ball simply IS there: no pop-in
+   transform, no grow, no drop shadow. Seamless swap. */
+.sec-ball{position:relative;width:44px;height:44px;margin:0 auto 20px;opacity:0}
 .sec-ball svg{position:relative;z-index:1;display:block}
-.sec-ball::after{content:"";position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);
-  width:58px;height:14px;border-radius:50%;
-  background:radial-gradient(50% 50% at 50% 50%,var(--felt-glow),rgba(91,165,190,0) 72%)}
-.sec-ball.in{opacity:1;transform:none}
+.sec-ball.in{opacity:1}
 .sec-ball-inline{margin:0 14px 0 0;display:inline-block;vertical-align:middle;width:30px;height:30px}
-.sec-ball-inline::after{width:40px;height:10px;bottom:-6px}
+.sec-ball-inline.big{width:40px;height:40px}
+.day-ball{will-change:transform}
 .row-head .sec-ball-inline{flex-shrink:0}
 .row-head h2{display:flex;align-items:center}
 /* reduced motion / no canvas: markers simply show */
-html.balls-static .sec-ball{opacity:1;transform:none;transition:none}
-@media(prefers-reduced-motion:reduce){.sec-ball{opacity:1;transform:none;transition:none}}
+html.balls-static .sec-ball{opacity:1}
+@media(prefers-reduced-motion:reduce){.sec-ball{opacity:1}}
+
+/* ---------- clickable occasion cards (private events): white on emerald ---------- */
+.occ-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}
+@media(max-width:900px){.occ-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.occ-grid{grid-template-columns:1fr}}
+.occ-card{display:block;width:100%;text-align:left;background:#FBFDFC;color:#16262B;border-radius:22px;
+  padding:26px 24px;cursor:pointer;border:0;font:inherit;box-shadow:0 14px 34px rgba(0,0,0,.28);
+  transition:transform .35s var(--ease),box-shadow .35s}
+.occ-card:hover{transform:translateY(-3px);box-shadow:0 20px 44px rgba(0,0,0,.36)}
+.occ-card:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.occ-card h4{font-family:'Inter',sans-serif;font-weight:600;font-size:1.06rem;text-transform:none;letter-spacing:0;
+  display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:7px}
+.occ-card .occ-x{color:#8A6B25;font-weight:300;font-size:1.4rem;line-height:1;transition:transform .35s var(--ease)}
+.occ-card.open .occ-x{transform:rotate(45deg)}
+.occ-card > p{color:rgba(22,38,43,.66);font-size:.92rem}
+.occ-more{overflow:hidden;max-height:0;transition:max-height .55s var(--ease)}
+.occ-card.open .occ-more{max-height:420px}
+.occ-more-inner{padding-top:14px}
+.occ-more-inner p{color:rgba(22,38,43,.75);font-size:.92rem;margin-bottom:16px}
+
+/* ---------- marquee strip (the Darty ribbon, in Rack's voice) ---------- */
+.marquee-band{overflow:hidden;padding:15px 0;background:var(--emerald-2);
+  border-top:1px solid rgba(255,255,255,.09);border-bottom:1px solid rgba(255,255,255,.09)}
+.marquee-track{display:inline-block;white-space:nowrap;animation:marq 32s linear infinite;will-change:transform}
+.marquee-track span{font-family:'DM Serif Display',serif;text-transform:uppercase;letter-spacing:.14em;
+  font-size:1.02rem;color:var(--gold);padding-right:10px}
+@keyframes marq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.marquee-track{animation:none}}
+
+/* ---------- the Diamond table (the Tables section IS the table) ----------
+   Signature Diamond Pro-Am reads: wide FLAT low-profile rails in
+   charcoal-black, pearl diamond sights (3 per rail section), tight
+   black pockets, tournament-blue cloth, and the rectangular Diamond
+   light hanging over the felt with warm light pooling beneath. */
+.table-light{position:relative;width:min(58%,560px);margin:6vh auto -30px;z-index:3;pointer-events:none}
+.table-light .bar{position:relative;height:30px;border-radius:8px;
+  background:linear-gradient(180deg,#17171A,#050506 78%);
+  box-shadow:0 4px 14px rgba(0,0,0,.55), inset 0 -3px 6px rgba(255,236,190,.28)}
+.table-light .bar::after{content:"";position:absolute;left:6%;right:6%;bottom:-2px;height:4px;border-radius:3px;
+  background:linear-gradient(90deg,rgba(255,238,200,.0),rgba(255,238,200,.85),rgba(255,238,200,.0));
+  filter:blur(1px)}
+.table-light .rod{position:absolute;bottom:100%;width:3px;height:44px;background:linear-gradient(180deg,rgba(0,0,0,0),#1A1A1E)}
+.table-light .rod.r1{left:18%}.table-light .rod.r2{right:18%}
+.table-light .glow{position:absolute;top:22px;left:50%;transform:translateX(-50%);width:150%;height:190px;
+  background:radial-gradient(58% 100% at 50% 0%,rgba(255,241,205,.34),rgba(255,241,205,.10) 55%,rgba(255,241,205,0) 78%);
+  pointer-events:none}
+.pool-table{--line:rgba(255,255,255,.24);--mut:rgba(255,255,255,.85);--mut-2:rgba(255,255,255,.6);
+  position:relative;color:#fff;border-radius:26px;margin-top:0;
+  background:
+    radial-gradient(70% 52% at 50% 6%,rgba(255,244,214,.20),rgba(255,244,214,0) 60%),
+    linear-gradient(168deg,#4E97B3,#3A7A97 46%,#2F6883);
+  border:26px solid #17181B;
+  box-shadow:0 30px 70px rgba(0,0,0,.5), inset 0 0 110px rgba(6,18,28,.38);
+  padding:clamp(28px,5vw,58px)}
+.pool-table::before{content:"";position:absolute;inset:-19px;border-radius:16px;pointer-events:none;
+  background:linear-gradient(180deg,#26272B,#101013 62%,#1C1D21);z-index:-1;
+  box-shadow:0 2px 0 rgba(255,255,255,.06) inset}
+.pool-table::after{content:"";position:absolute;inset:0;border-radius:4px;pointer-events:none;
+  box-shadow:inset 0 2px 10px rgba(0,0,0,.5)}
+.pool-table .amen .price{color:#F3E0AC}
+@media(max-width:640px){.pool-table{border-width:16px}.table-light{width:78%}}
+/* pockets: real cutouts. The void opens INTO the rail and the felt
+   pours into it; no rings, no cup holders. */
+.pocket{position:absolute;width:58px;height:58px;border-radius:50%;pointer-events:none;z-index:2;
+  background:radial-gradient(circle at 50% 50%,#000 52%,#08090B 64%,rgba(8,9,11,0) 70%);
+  box-shadow:inset 0 7px 14px rgba(0,0,0,.95), inset 0 -2px 3px rgba(255,255,255,.05)}
+.pk-tl{top:-35px;left:-35px}.pk-tr{top:-35px;right:-35px}
+.pk-bl{bottom:-35px;left:-35px}.pk-br{bottom:-35px;right:-35px}
+.pk-tm{top:-44px;left:50%;transform:translateX(-50%)}
+.pk-bm{bottom:-44px;left:50%;transform:translateX(-50%)}
+@media(max-width:640px){
+  .pocket{width:40px;height:40px}
+  .pk-tl{top:-24px;left:-24px}.pk-tr{top:-24px;right:-24px}
+  .pk-bl{bottom:-24px;left:-24px}.pk-br{bottom:-24px;right:-24px}
+  .pk-tm{top:-29px}.pk-bm{bottom:-29px}
+}
+/* pearl sights: 3 per rail section, riding the flat rail */
+.sight{position:absolute;width:8px;height:8px;pointer-events:none;z-index:2;
+  background:radial-gradient(circle at 38% 32%,#FFFFFF,#CFCBC0 60%,#8E8A7E);
+  transform:rotate(45deg);border-radius:1.5px;opacity:.95}
+.st-t1{top:-17px;left:12.5%}.st-t2{top:-17px;left:25%}.st-t3{top:-17px;left:37.5%}
+.st-t4{top:-17px;left:62.5%}.st-t5{top:-17px;left:75%}.st-t6{top:-17px;left:87.5%}
+.st-b1{bottom:-17px;left:12.5%}.st-b2{bottom:-17px;left:25%}.st-b3{bottom:-17px;left:37.5%}
+.st-b4{bottom:-17px;left:62.5%}.st-b5{bottom:-17px;left:75%}.st-b6{bottom:-17px;left:87.5%}
+.st-l1{left:-17px;top:25%}.st-l2{left:-17px;top:50%}.st-l3{left:-17px;top:75%}
+.st-r1{right:-17px;top:25%}.st-r2{right:-17px;top:50%}.st-r3{right:-17px;top:75%}
+@media(max-width:640px){
+  .st-t1,.st-t2,.st-t3,.st-t4,.st-t5,.st-t6{top:-12px}
+  .st-b1,.st-b2,.st-b3,.st-b4,.st-b5,.st-b6{bottom:-12px}
+  .st-l1,.st-l2,.st-l3{left:-12px}.st-r1,.st-r2,.st-r3{right:-12px}
+}
+
+/* ---------- reviews: rounded box carousel ---------- */
+.rv-box{position:relative;background:var(--panel);border-radius:28px;max-width:860px;margin:0 auto;
+  padding:clamp(28px,5vw,54px);box-shadow:0 18px 44px rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.08)}
+.rv-stage{position:relative;overflow:hidden;border-radius:18px;touch-action:pan-y;cursor:grab}
+.rv-stage:active{cursor:grabbing}
+.rv-box .rvw.drag{transition:none}
+.rv-box .rvw{position:absolute;top:0;left:0;right:0;border:0;padding:0;display:flex;flex-direction:column;gap:16px;
+  opacity:0;transform:translateX(30px);transition:opacity .5s var(--ease),transform .5s var(--ease);pointer-events:none}
+.rv-box .rvw.active{opacity:1;transform:none;pointer-events:auto}
+.rv-box .rvw.exit{transform:translateX(-30px)}
+.rv-box .rvw p{font-size:clamp(1rem,2vw,1.18rem);line-height:1.65}
+.rv-box .stars svg{width:18px;height:18px}
+.rv-arrows{position:absolute;top:clamp(22px,4vw,44px);right:clamp(22px,4vw,44px);display:flex;gap:8px}
+.rv-arrow{width:44px;height:44px;border-radius:999px;background:var(--glass);display:flex;align-items:center;justify-content:center;
+  transition:background .25s;cursor:pointer}
+.rv-arrow:hover{background:var(--glass-hi)}
+.rv-arrow svg{width:16px;height:16px;fill:#fff}
+.rv-dots{display:flex;gap:8px;justify-content:center;margin-top:26px}
+.rv-dot{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.25);cursor:pointer;transition:.25s;padding:0}
+.rv-dot.on{background:var(--gold);transform:scale(1.25)}
+@media(max-width:640px){.rv-arrows{position:static;justify-content:center;margin-top:18px}}
 
 /* ball glyph inside pills (Menu button) */
 .pill .ball-glyph{display:inline-block;vertical-align:-3px;line-height:0}

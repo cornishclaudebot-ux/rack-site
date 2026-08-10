@@ -329,7 +329,8 @@ if(header) addEventListener('scroll',()=>header.classList.toggle('scrolled',scro
   function onScroll(){
     const total=stage.offsetHeight-innerHeight;
     let p=Math.min(1,Math.max(0,(-stage.getBoundingClientRect().top)/total));
-    const fade=Math.max(0,1-p*1.5);
+    // fade fast: the balls take the stage, everything else steps back
+    const fade=Math.max(0,1-p*2.4);
     const drift=p*60;
     if(line){line.style.opacity=fade;line.style.transform=`translateY(${-drift}px) scale(${1-p*.08})`;}
     if(logo){logo.style.opacity=fade;logo.style.transform=`translateY(${-drift*.6}px)`;}
@@ -421,7 +422,11 @@ function renderWeek(){
   document.querySelectorAll('[data-ball]').forEach(sec=>{
     const n=+sec.getAttribute('data-ball'); if(!n) return;
     const rh=sec.querySelector('.row-head h2');
-    if(rh){ rh.insertAdjacentHTML('afterbegin',`<span class="sec-ball sec-ball-inline">${ballSVG(n,30)}</span>`); return; }
+    if(rh){
+      const big=sec.id==='week'; // the This Week ball leads the list, so it runs bigger
+      rh.insertAdjacentHTML('afterbegin',`<span class="sec-ball sec-ball-inline${big?' big':''}">${ballSVG(n,big?40:30)}</span>`);
+      return;
+    }
     const mw=sec.querySelector('.mega-wrap')||sec.querySelector('.wrap');
     if(mw) mw.insertAdjacentHTML('afterbegin',`<div class="sec-ball">${ballSVG(n,44)}</div>`);
   });
@@ -431,18 +436,88 @@ function renderWeek(){
   if(!document.getElementById('fx-break')) document.documentElement.classList.add('balls-static');
 })();
 
-/* ---------- render: reviews (real Google reviews only) ---------- */
+/* ---------- render: reviews carousel (real Google reviews only) ----------
+   One rounded box; click through with the arrows or dots, or it
+   shifts on its own every 5 seconds. Auto-advance pauses on hover
+   and respects reduced motion. ---------- */
 function renderReviews(){
   const sec=document.getElementById('reviews'); if(!sec) return;
-  const host=document.getElementById('rv-grid');
+  const host=document.getElementById('rv-box');
   if(!REVIEWS.length){ sec.style.display='none'; return; }
   sec.style.display='';
-  host.innerHTML=REVIEWS.map((r,i)=>`
-    <div class="rvw reveal d${i%3}">
-      ${r.stars?`<div class="stars" aria-label="${r.stars} star review">${IC.star.repeat(r.stars)}</div>`:''}
-      <p>${r.text}</p>
-      <div class="who"><b>${r.name}</b> · Google review</div>
-    </div>`).join('');
+  const arrow=d=>`<svg viewBox="0 0 24 24"><path d="${d==='l'?'M15 4l-8 8 8 8':'M9 4l8 8-8 8'}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  host.innerHTML=`
+    <div class="rv-box reveal" aria-roledescription="carousel" aria-label="Google reviews">
+      <div class="rv-arrows">
+        <button class="rv-arrow" id="rvPrev" aria-label="Previous review">${arrow('l')}</button>
+        <button class="rv-arrow" id="rvNext" aria-label="Next review">${arrow('r')}</button>
+      </div>
+      <div class="rv-stage" id="rvStage">
+        ${REVIEWS.map((r,i)=>`
+        <div class="rvw${i===0?' active':''}" data-i="${i}">
+          ${r.stars?`<div class="stars" aria-label="${r.stars} star review">${IC.star.repeat(r.stars)}</div>`:''}
+          <p>${r.text}</p>
+          <div class="who"><b>${r.name}</b> · Google review</div>
+        </div>`).join('')}
+      </div>
+      <div class="rv-dots" id="rvDots">
+        ${REVIEWS.map((_,i)=>`<button class="rv-dot${i===0?' on':''}" data-i="${i}" aria-label="Review ${i+1}"></button>`).join('')}
+      </div>
+    </div>`;
+  const cards=[...host.querySelectorAll('.rvw')];
+  const dots=[...host.querySelectorAll('.rv-dot')];
+  const stage=document.getElementById('rvStage');
+  // reserve the tallest card's height so nothing shifts
+  requestAnimationFrame(()=>{
+    let h=0; cards.forEach(c=>{ h=Math.max(h,c.offsetHeight); });
+    if(h) stage.style.minHeight=h+'px';
+  });
+  let cur=0, timer=null;
+  function go(i,manual){
+    const next=(i+REVIEWS.length)%REVIEWS.length;
+    if(next===cur) return;
+    cards[cur].classList.add('exit'); cards[cur].classList.remove('active');
+    const old=cur; setTimeout(()=>cards[old].classList.remove('exit'),520);
+    cards[next].classList.add('active');
+    dots[cur].classList.remove('on'); dots[next].classList.add('on');
+    cur=next;
+    if(manual) restart();
+  }
+  function restart(){
+    if(timer) clearInterval(timer);
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    timer=setInterval(()=>{ if(!document.hidden) go(cur+1); },5000);
+  }
+  document.getElementById('rvPrev').addEventListener('click',()=>go(cur-1,true));
+  document.getElementById('rvNext').addEventListener('click',()=>go(cur+1,true));
+  dots.forEach(d=>d.addEventListener('click',()=>go(+d.dataset.i,true)));
+  // swipe: the card follows the finger, advances past 60px, snaps back otherwise
+  let sx=0,sy=0,dx=0,dragging=false;
+  stage.addEventListener('pointerdown',e=>{
+    sx=e.clientX; sy=e.clientY; dx=0; dragging=true;
+    try{ stage.setPointerCapture(e.pointerId); }catch(_){}
+    cards[cur].classList.add('drag');
+  });
+  stage.addEventListener('pointermove',e=>{
+    if(!dragging) return;
+    dx=e.clientX-sx;
+    if(Math.abs(dx)>Math.abs(e.clientY-sy)) cards[cur].style.transform='translateX('+dx+'px)';
+  });
+  function endDrag(){
+    if(!dragging) return;
+    dragging=false;
+    const c=cards[cur];
+    c.classList.remove('drag'); c.style.transform='';
+    if(dx<-60) go(cur+1,true);
+    else if(dx>60) go(cur-1,true);
+    dx=0;
+  }
+  stage.addEventListener('pointerup',endDrag);
+  stage.addEventListener('pointercancel',endDrag);
+  const box=host.querySelector('.rv-box');
+  box.addEventListener('mouseenter',()=>{ if(timer) clearInterval(timer); timer=null; });
+  box.addEventListener('mouseleave',restart);
+  restart();
   const agg=document.getElementById('rv-agg');
   if(agg&&window.__RV_META){
     agg.innerHTML=`<span class="score">${window.__RV_META.rating}</span>
@@ -516,3 +591,16 @@ console.log('%cRACK','font:400 26px "DM Serif Display",serif;color:#D1B575');
 console.log("%cOld Town Scottsdale's billiards lounge",'color:#fff');
 
 window.RACK = { CONFIG, WEEK, EVENT_TYPES, IC, ballSVG };
+
+/* ---------- clickable occasion cards (private events) ---------- */
+document.querySelectorAll('.occ-card').forEach(card=>{
+  card.addEventListener('click',e=>{
+    const cta=e.target.closest('.occ-cta');
+    if(cta){
+      e.preventDefault();
+      if(typeof window.openBooking==='function') window.openBooking(cta.getAttribute('data-book'));
+      return;
+    }
+    card.classList.toggle('open');
+  });
+});
