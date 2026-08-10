@@ -469,17 +469,12 @@
       drawBall(1, x, y, (y - sy) / R * 0.9, 1, scale);
       return true;
     }
-    // THE STOP SHOT: the 1-ball kills its momentum in the vacated spot,
-    // tonight's ball takes all of it and flies right across the row
-    var st = (wq - K) / (1 - K);
-    var s2 = 1 - Math.pow(1 - st, 2);
+    // parked: the lead ball stays exactly where it landed, right beside
+    // tonight's row. Nothing slides, nothing gets knocked anywhere.
+    tonightBall.style.transform = '';
     ballPx = tr.width; scale = ballPx / (2 * R);
-    x = (tx - tr.width * 1.02) + (tx - (tx - tr.width * 1.02)) * Math.min(1, st * 3);
-    y = ty;
-    var fly = (vw - tx) + tr.width * 2; // across all the words and off the row
-    tonightBall.style.transform = 'translateX(' + (s2 * fly).toFixed(1) + 'px) rotate(' + (s2 * fly / 1.6).toFixed(0) + 'deg)';
-    drawBall(1, x, y, 0, 1, scale);
-    return wq < 1;
+    drawBall(1, tx - tr.width * 1.02, ty, (ty - sy) / R * 0.9, 1, scale);
+    return false;
   }
 
   function drawGuides(){
