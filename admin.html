@@ -51,11 +51,12 @@
     const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2');
     const sb = createClient(cfg.url, cfg.anonKey);
     const fmt = h => { const hh=h%24, ap=hh>=12?'PM':'AM'; let d=Math.floor(hh%12); if(d===0)d=12; return d+(h%1?':30':'')+' '+ap; };
+    const esc = t => String(t==null?'':t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
     document.getElementById('send').onclick = async () => {
       const email = document.getElementById('email').value.trim();
       if(!email) return;
-      const { error } = await sb.auth.signInWithOtp({ email, options:{ emailRedirectTo: location.href } });
+      const { error } = await sb.auth.signInWithOtp({ email, options:{ emailRedirectTo: location.href, shouldCreateUser:false } });
       msg(error ? error.message : 'Link sent. Open it on this device.');
     };
 
@@ -69,8 +70,8 @@
         <div class="bk ${b.status}">
           <div class="who">
             <b>${fmt(Number(b.start_hour))}</b> · ${b.tables} table${b.tables>1?'s':''} · ${b.hours} hr<br>
-            ${b.name} · <a href="tel:${b.phone}">${b.phone}</a><br>
-            <span class="meta">${b.status} · <span class="code">${b.code}</span></span>
+            ${esc(b.name)} · <a href="tel:${encodeURIComponent(b.phone)}">${esc(b.phone)}</a><br>
+            <span class="meta">${esc(b.status)} · <span class="code">${esc(b.code)}</span></span>
           </div>
           <div class="row" style="margin:0">
             ${b.status==='confirmed'?`<button class="ghost" data-act="seated" data-id="${b.id}">Seated</button>

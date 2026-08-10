@@ -196,7 +196,7 @@ function buildModal(){
           <input type="hidden" id="evtType">
           <div class="field-row">
             <div class="field"><label>Your Name</label><input type="text" id="fName" required placeholder="First &amp; last"></div>
-            <div class="field"><label>Phone</label><input type="tel" id="fPhone" placeholder="(480) 000-0000"></div>
+            <div class="field"><label>Phone</label><input type="tel" id="fPhone" required placeholder="(480) 000-0000"></div>
           </div>
           <div class="field"><label>Email</label><input type="email" id="fEmail" required placeholder="you@email.com"></div>
           <div class="field-row">
@@ -385,6 +385,9 @@ if(header) addEventListener('scroll',()=>header.classList.toggle('scrolled',scro
     // live reservation path: instant, double-booking-proof
     const ctx=window.__SLOT_CTX;
     if(ctx&&window.RESERVE&&window.RESERVE.url){
+      const sBtn=e.target.querySelector('button[type=submit]');
+      if(sBtn){ if(sBtn.disabled) return; sBtn.disabled=true; sBtn.style.opacity='.6'; }
+      const unlock=()=>{ if(sBtn){ sBtn.disabled=false; sBtn.style.opacity=''; } };
       try{
         const r=await fetch(window.RESERVE.url+'/rest/v1/rpc/reserve_book',{method:'POST',
           headers:{'Content-Type':'application/json','apikey':window.RESERVE.anonKey,'Authorization':'Bearer '+window.RESERVE.anonKey},
@@ -400,13 +403,22 @@ if(header) addEventListener('scroll',()=>header.classList.toggle('scrolled',scro
           window.__SLOT_CTX=null; ctx.refresh&&ctx.refresh();
           return;
         }
-        if(out&&out.error==='full'){
-          alert('That slot just filled up. Pick another time.');
-          window.__SLOT_CTX=null; ctx.refresh&&ctx.refresh();
-          document.getElementById('modal').classList.remove('open');document.body.style.overflow='';
+        if(out&&out.error){
+          unlock();
+          const MSG={full:'That slot just filled up. Pick another time.',
+                     limit:'That phone number already holds 3 bookings for this day. Call us for more.',
+                     day_range:'Pick a date within the next 30 days.',
+                     start_range:'That start time is outside our hours.',
+                     contact:'Add your name and a 10 digit phone number.',
+                     table_count:'Up to 4 tables per booking. Call for more.',
+                     hours:'Up to 3 hours per booking. Call for longer.'};
+          alert(MSG[out.error]||'That did not go through. Call or text us and we will set you up.');
+          if(out.error==='full'){ window.__SLOT_CTX=null; ctx.refresh&&ctx.refresh();
+            document.getElementById('modal').classList.remove('open');document.body.style.overflow=''; }
           return;
         }
-      }catch(_){ /* fall through to the email path */ }
+        unlock();
+      }catch(_){ unlock(); /* fall through to the email path */ }
     }
     const subject=`Rack: ${type} Request from ${g('fName')}`;
     const body=`Request: ${type}\nName: ${g('fName')}\nEmail: ${g('fEmail')}\nPhone: ${g('fPhone')}\nPreferred date: ${g('fDate')||"Flexible"}\nEstimated guests: ${g('fGuests')||"TBD"}\n\nDetails:\n${g('fMsg')}\n\nSent from the Rack website`;
