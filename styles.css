@@ -63,7 +63,8 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .tlink:hover{border-color:var(--felt);color:var(--felt-hi)}
 
 /* ---------- nav (injected by app.js) ---------- */
-header.site{position:fixed;top:0;left:0;right:0;z-index:1000;transition:background .4s,backdrop-filter .4s}
+header.site{position:fixed;top:0;left:0;right:0;z-index:1000;transition:background .4s,backdrop-filter .4s,opacity .35s}
+body.breaking header.site{opacity:0;pointer-events:none}
 header.site.scrolled{background:rgba(9,20,46,.74);backdrop-filter:blur(16px)}
 .nav{max-width:100%;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:16px 22px;gap:16px}
 .brand img{height:30px;width:auto}

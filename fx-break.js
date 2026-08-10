@@ -324,11 +324,14 @@
         b = RACK_POS[i];
         drawBall(b.n, f.cx + b.x * f.r, f.cy + (b.y - TRI_CY) * f.r, 0, 1, f.r / R);
       }
-      var restY = 64 + R * 2.6; // cue waits near the top rail
+      var restY = Math.max(64 + R * 2.6, vh * 0.14); // cue waits near the top rail
       var apexY = f.cy - TRI_CY * f.r;
       if(p > P_STICK0 && p < P_STRIKE){
-        // cue ball set, stick slides in, draws back, then thrusts
-        drawBall(0, f.cx, restY, 0, clamp01((p - P_STICK0) / 0.02), 1);
+        // the cue ball rolls in from over the top edge, then the stick
+        // slides in behind it, draws back, and thrusts
+        var entry = easeOut(clamp01((p - P_STICK0) / 0.025));
+        var cueEnterY = -2 * R + (restY + 2 * R) * entry;
+        drawBall(0, f.cx, cueEnterY, cueEnterY / R, 1, 1);
         var gap;
         if(p < P_PULL){                 // slide in and address the ball
           var a1 = clamp01((p - P_STICK0) / (P_PULL - P_STICK0));
@@ -518,7 +521,9 @@
   var running = false, idleFrames = 0;
   function frame(){
     ctx.clearRect(0, 0, vw, vh);
-    var m1 = drawBreak(heroP());
+    var hp = heroP();
+    document.body.classList.toggle('breaking', hp > 0.03 && hp < P_END);
+    var m1 = drawBreak(hp);
     var m3 = drawWeekRoll();
     var m2 = drawGuides();
     if(m1 || m2 || m3){ idleFrames = 0; } else { idleFrames++; }
