@@ -209,7 +209,7 @@ function buildModal(){
         <div class="modal-success" id="modalSuccess">
           <h4>Almost there, hit send</h4>
           <p>We tried to open a pre-filled email to <span class="em" id="successEmail">${CONFIG.emails.default}</span>. Just press send in your mail app.</p>
-          <p class="success-fallback">Nothing opened? Email <a id="successMail" href="mailto:${CONFIG.emails.default}">${CONFIG.emails.default}</a> or call or text <a href="tel:${CONFIG.phoneRaw}">${CONFIG.phone}</a> and we'll take it from there.</p>
+          <p class="success-fallback">Booking for the next couple of hours? Call or text <a href="tel:${CONFIG.phoneRaw}">${CONFIG.phone}</a> for the fastest confirmation. Nothing opened? Email <a id="successMail" href="mailto:${CONFIG.emails.default}">${CONFIG.emails.default}</a> or call or text <a href="tel:${CONFIG.phoneRaw}">${CONFIG.phone}</a> and we'll take it from there.</p>
         </div>
       </div>
     </div>
@@ -463,6 +463,7 @@ function renderReviews(){
       <div class="rv-dots" id="rvDots">
         ${REVIEWS.map((_,i)=>`<button class="rv-dot${i===0?' on':''}" data-i="${i}" aria-label="Review ${i+1}"></button>`).join('')}
       </div>
+      <p style="text-align:center;margin-top:18px"><a class="tlink" style="font-size:.9rem" target="_blank" rel="noopener" href="https://search.google.com/local/reviews?placeid=ChIJNTLETsALK4cRMZry5kdDOJw">Read all of them on Google</a></p>
     </div>`;
   const cards=[...host.querySelectorAll('.rvw')];
   const dots=[...host.querySelectorAll('.rv-dot')];
@@ -567,6 +568,26 @@ addEventListener('resize',fxSchedule,{passive:true});
 fxTick();
 setInterval(fxTick,500); // safety net for in-app browsers that swallow scroll events
 
+/* ---------- tonight fast path (council consensus: answer
+   open-now, tonight's program and how to act, above the fold) ---------- */
+(function(){
+  const meta=document.querySelector('.hero-meta'); if(!meta) return;
+  const now=new Date(); const dow=now.getDay();
+  const HOURS={1:[16,25],2:[16,25],3:[11.5,25],4:[11.5,26],5:[11.5,26],6:[14,26],0:[14,25]};
+  const y=(dow+6)%7; const [o,c]=HOURS[dow]; const [oy,cy]=HOURS[y===0?0:(dow+6)%7]||[0,0];
+  const h=now.getHours()+now.getMinutes()/60;
+  const openNow=(h>=o&&h<Math.min(c,24)) || (h<((HOURS[(dow+6)%7]||[0,24])[1]-24));
+  const closeT=c>24?((c-24)+' AM'):((c===24?12:c-12)+' PM');
+  const tonight=(window.RACK&&RACK.WEEK)?RACK.WEEK[(dow+6)%7]:null;
+  const line=document.createElement('span');
+  line.className='tonight-line';
+  line.innerHTML=(openNow?'Open now until '+closeT:'Opens at '+(o%1? Math.floor(o)+':30':(o>12?o-12:o))+(o>=12?' PM':' AM'))+
+    (tonight?' <span class="dot">·</span> Tonight: '+tonight.t:'');
+  meta.insertBefore(line,meta.firstChild);
+  const d=document.createElement('span');d.className='dot';d.textContent='·';
+  meta.insertBefore(d,meta.children[1]);
+})();
+
 /* ---------- hours ---------- */
 (function(){
   const host=document.getElementById('hours'); if(!host) return;
@@ -615,11 +636,11 @@ document.querySelectorAll('.occ-card').forEach(card=>{
   const W=158, d=W/5.35, r=d/2, rowH=d*0.87;
   const H=rowH*4+d;
   let html='<div class="felt-rack" aria-hidden="true" style="height:'+Math.round(H)+'px">';
-  html+='<svg class="frame" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="50,1 99,97 1,97" fill="none" stroke="#141519" stroke-width="3.6" stroke-linejoin="round" opacity=".92"/></svg>';
+  html+='<svg class="frame" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="50,99 99,3 1,3" fill="none" stroke="#141519" stroke-width="3.6" stroke-linejoin="round" opacity=".92"/></svg>';
   let n=1;
   for(let row=0;row<5;row++){
     for(let i=0;i<=row;i++){
-      const x=W/2+(i-row/2)*d-r, y=row*rowH;
+      const x=W/2+(i-row/2)*d-r, y=(4-row)*rowH;
       html+='<span class="fb" style="left:'+x.toFixed(1)+'px;top:'+y.toFixed(1)+'px">'+ballSVG(n++,Math.round(d))+'</span>';
     }
   }

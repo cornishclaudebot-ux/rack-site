@@ -107,14 +107,16 @@
 
   function rackUp(){
     balls = [];
-    var n = 1;
+    // regulation 8-ball rack: 1 at the apex facing the shooter, 8 dead
+    // center, a solid and a stripe in the back corners
+    var ORDER = [1, 9,2, 10,8,3, 11,7,14,4, 5,13,15,6,12], k = 0;
     for(var row = 0; row < 5; row++){
       for(var i = 0; i <= row; i++){
-        balls.push({n:n++, x:rackC.x + (i - row/2) * 2.05 * R, y:rackC.y + (row - 2) * 1.78 * R,
+        balls.push({n:ORDER[k++], x:rackC.x + (i - row/2) * 2.05 * R, y:rackC.y + (2 - row) * 1.78 * R,
                     vx:0, vy:0, rot:0, dead:false, deadT:0});
       }
     }
-    balls.push({n:0, x:rackC.x, y:Math.min(H - R * 3, rackC.y + R * 14), vx:0, vy:0, rot:0, dead:false, deadT:0});
+    balls.push({n:0, x:W / 2, y:H - R * 4, vx:0, vy:0, rot:0, dead:false, deadT:0});
   }
 
   /* ---- physics ---- */
@@ -252,18 +254,48 @@
         var ux = dx / len, uy = dy / len;
         // pull line back to the finger
         ctx.setLineDash([4, 7]);
-        ctx.strokeStyle = 'rgba(209,181,117,.55)';
+        ctx.strokeStyle = 'rgba(209,181,117,.5)';
         ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(drag.px, drag.py); ctx.stroke();
-        // aim line out the front, longer with power
-        var alen = 70 + power * 300;
-        ctx.setLineDash([9, 9]);
-        ctx.strokeStyle = 'rgba(255,255,255,.85)';
-        ctx.beginPath(); ctx.moveTo(b.x + ux * (R + 3), b.y + uy * (R + 3));
-        ctx.lineTo(b.x + ux * alen, b.y + uy * alen); ctx.stroke();
         ctx.setLineDash([]);
-        // power ring
-        ctx.strokeStyle = power < 0.7 ? 'rgba(209,181,117,.9)' : 'rgba(214,50,60,.9)';
+        // first predicted contact along the shot line
+        var best = null;
+        for(var bi = 0; bi < balls.length; bi++){
+          var o = balls[bi];
+          if(o === b || o.dead) continue;
+          var rx = o.x - b.x, ry = o.y - b.y;
+          var t = rx * ux + ry * uy;
+          if(t <= 0) continue;
+          var per = Math.hypot(rx - ux * t, ry - uy * t);
+          if(per < 2 * R){
+            var tc = t - Math.sqrt(4 * R * R - per * per);
+            if(tc > 0 && (!best || tc < best.tc)) best = {tc:tc, o:o};
+          }
+        }
+        var maxLine = best ? best.tc : (70 + power * 340);
+        ctx.strokeStyle = 'rgba(255,255,255,.9)';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(b.x + ux * (R + 2), b.y + uy * (R + 2));
+        ctx.lineTo(b.x + ux * maxLine, b.y + uy * maxLine); ctx.stroke();
+        if(best){
+          var gx = b.x + ux * best.tc, gy = b.y + uy * best.tc;
+          // ghost-ball ring at contact
+          ctx.beginPath(); ctx.arc(gx, gy, R * 0.8, 0, 7);
+          ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.stroke();
+          // departure forks: object ball line + cue deflection stub
+          var nx2 = (best.o.x - gx), ny2 = (best.o.y - gy);
+          var nl = Math.hypot(nx2, ny2) || 1; nx2 /= nl; ny2 /= nl;
+          var txv = -ny2, tyv = nx2;
+          if(txv * ux + tyv * uy < 0){ txv = -txv; tyv = -tyv; }
+          var f = R * 3;
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(best.o.x, best.o.y);
+          ctx.lineTo(best.o.x + nx2 * f, best.o.y + ny2 * f); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(gx, gy);
+          ctx.lineTo(gx + txv * f * 0.6, gy + tyv * f * 0.6); ctx.stroke();
+        }
+        // power ring: yellow charging to orange, per the game
+        ctx.strokeStyle = power < 0.65 ? 'rgba(248,195,0,.95)' : 'rgba(232,114,42,.95)';
         ctx.lineWidth = 3;
         ctx.beginPath(); ctx.arc(b.x, b.y, R + 6, -Math.PI / 2, -Math.PI / 2 + power * Math.PI * 2); ctx.stroke();
       }

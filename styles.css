@@ -70,7 +70,12 @@ header.site.scrolled{background:rgba(9,20,46,.74);backdrop-filter:blur(16px)}
 .nav-right{display:flex;align-items:center;gap:10px}
 .nav-book{font-size:.95rem;font-weight:500;color:var(--mut);padding:10px 6px;transition:.25s}
 .nav-book:hover{color:#fff}
-@media(max-width:560px){.nav-book{display:none}.brand img{height:24px}}
+@media(max-width:560px){
+  .brand img{height:20px}
+  .nav-book{display:inline-flex;align-items:center;background:var(--gold);color:#161006;font-weight:600;
+    padding:10px 14px;border-radius:999px;min-height:40px;font-size:.88rem}
+  .nav-book:hover{color:#161006}
+}
 
 /* fullscreen menu overlay */
 .menu-overlay{position:fixed;inset:0;z-index:1500;background:#081633;display:flex;flex-direction:column;
@@ -138,6 +143,7 @@ section{position:relative}
 .hero-meta{position:absolute;bottom:26px;left:0;right:0;display:flex;justify-content:center;align-items:center;
   gap:14px;flex-wrap:wrap;padding:0 18px;font-size:.82rem;color:var(--mut-2);letter-spacing:.06em;text-transform:uppercase}
 .hero-meta span,.hero-meta a{white-space:nowrap}
+.tonight-line{color:rgba(255,255,255,.85);font-weight:600}
 .hero-meta a{transition:color .25s}
 .hero-meta a:hover{color:#fff}
 .hero-meta .dot{color:var(--gold)}
