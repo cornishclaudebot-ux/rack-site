@@ -246,6 +246,9 @@ section{position:relative}
 .statement p b{color:#fff;font-weight:400}
 .statement p em{font-style:normal;color:var(--felt-hi)}
 
+/* reviews: gold rail seam above, flat royal (no gradient) behind */
+#reviews{border-top:1px solid rgba(209,181,117,.42);background:var(--royal-1)}
+
 /* ---------- reviews (real Google reviews only) ---------- */
 .rv-agg{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:0 auto 6vh;
   color:var(--mut);font-size:.95rem}
